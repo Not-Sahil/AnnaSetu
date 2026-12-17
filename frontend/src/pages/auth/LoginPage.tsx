@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { ArrowRight, Building2, HeartHandshake } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getDashboardPathForRole } from '@/components/layout/ProtectedRoute';
+import { getDashboardPathForRole } from '@/utils/roleRouting';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
 
 const loginSchema = z.object({

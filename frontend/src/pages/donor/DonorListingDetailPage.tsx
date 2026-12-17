@@ -106,6 +106,21 @@ export function DonorListingDetailPage() {
     }
   };
 
+  const handleReissueCode = async () => {
+    if (!user || !collection) return;
+    setBusyId(collection.id);
+    try {
+      const res = await dataService.reissuePickupCode(collection.id, user.id);
+      setApprovedBanner({ reference: res.collection_reference, code: res.pickup_code });
+      toast.success(`New pickup code issued (${res.pickup_code}). Previous codes invalidated.`);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to reissue pickup code');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <DashboardLayout
       title={listing?.title || 'Listing Details'}
@@ -254,6 +269,15 @@ export function DonorListingDetailPage() {
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     Confirm Handover / Pickup
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === collection.id}
+                    onClick={handleReissueCode}
+                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-[#1F2937] hover:bg-slate-50"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    Reissue Pickup Code
                   </button>
                 </div>
               )}

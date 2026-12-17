@@ -200,7 +200,7 @@ export function GuidedDemoPage() {
             <h1 className="mt-3 text-3xl font-extrabold text-[#14532D]">
               AnnaSetu Live End-to-End Walkthrough
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
+            <p data-testid="demo-mode-subtitle" className="mt-1 text-sm text-[#64748B]">
               Executes real operations against {isMockMode ? 'the isolated local demo sandbox' : 'your configured Supabase PostgreSQL database'}.
             </p>
           </div>
@@ -315,12 +315,12 @@ export function GuidedDemoPage() {
               </button>
             </div>
             {demoRef && (
-              <div className="rounded-xl bg-[#DCFCE7]/60 p-3 text-xs text-[#14532D]">
+              <div data-testid="demo-reserved-ref" className="rounded-xl bg-[#DCFCE7]/60 p-3 text-xs text-[#14532D]">
                 Reserved: <strong>{demoRef}</strong> • One-Time Pickup Code: <strong>{demoCode}</strong>
               </div>
             )}
             {concurrencyProof && (
-              <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+              <div data-testid="demo-concurrency-proof" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
                 <ShieldAlert className="h-4 w-4 shrink-0 text-[#F59E0B]" />
                 <span>{concurrencyProof}</span>
               </div>

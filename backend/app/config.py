@@ -29,19 +29,19 @@ class Settings(BaseSettings):
     kg_per_potential_meal: float = 0.4
     co2e_factor_per_kg: float = 2.5
 
-    # v2 Feature Flags (disabled by default until verified)
+    # v2 Feature Flags: activate only verified operational modules; keep mock/incomplete/pending disabled
     disable_all_v2_flags: bool = False
-    flag_smart_split_allocation: bool = False
-    flag_emergency_rescue: bool = False
-    flag_surplus_forecasting: bool = False
-    flag_demand_intelligence: bool = False
-    flag_route_optimisation: bool = False
-    flag_digital_food_passport: bool = False
+    flag_smart_split_allocation: bool = True
+    flag_emergency_rescue: bool = True
+    flag_surplus_forecasting: bool = True
+    flag_demand_intelligence: bool = True
+    flag_route_optimisation: bool = True
+    flag_digital_food_passport: bool = True
     flag_volunteer_network: bool = False
     flag_waste_recovery: bool = False
     flag_recurring_donations: bool = False
     flag_event_rescue: bool = False
-    flag_ai_copilot: bool = False
+    flag_ai_copilot: bool = True
     flag_advanced_analytics: bool = False
     flag_admin_verification: bool = False
     flag_push_notifications: bool = False
@@ -62,7 +62,9 @@ class Settings(BaseSettings):
     @property
     def jwt_issuer(self) -> str:
         if self.supabase_jwt_issuer:
-            return self.supabase_jwt_issuer.rstrip("/")
+            val = self.supabase_jwt_issuer.strip().rstrip("/")
+            if val.startswith("http://") or val.startswith("https://"):
+                return val
         if self.supabase_url:
             return f"{self.supabase_url.rstrip('/')}/auth/v1"
         return ""

@@ -281,5 +281,79 @@ describe('End-to-End Mock Workflow, Security & Double-Booking Prevention', () =>
     expect(res.eligible).toBe(true);
     expect(res.score).toBeGreaterThan(75);
   });
+
+  it('enforces 5-attempt pickup lockout, blocks valid code bypass when locked, and supports donor reissue', async () => {
+    const donorId = dataService.demoIds.donor;
+    const collector1 = dataService.demoIds.collector;
+    const now = Date.now();
+    const listing = await dataService.createListing(donorId, {
+      title: 'Lockout Test Veg Biryani',
+      description: 'Freshly packed trays',
+      category: 'cooked_meals',
+      dietary_type: 'vegetarian',
+      quantity: 30,
+      unit: 'portions',
+      weight_kg: 12,
+      prepared_at: new Date(now - 20 * 60000).toISOString(),
+      safe_consume_by: new Date(now + 4 * 3600000).toISOString(),
+      storage_conditions: 'Hot',
+      refrigeration_required: false,
+      packaging_condition: 'Sealed trays',
+      pickup_address: 'Dadar West',
+      city: 'Mumbai',
+      latitude: 19.0178,
+      longitude: 72.8302,
+      pickup_start: new Date(now).toISOString(),
+      pickup_end: new Date(now + 2 * 3600000).toISOString(),
+      contact_person: 'Rohan',
+      contact_number: '+91-98201-11201',
+      status: 'available',
+      checklist_data: getDefaultChecklist(true),
+    });
+    const req = await dataService.submitCollectionRequest(collector1, {
+      listing_id: listing.id,
+      requested_pickup_at: new Date(now + 30 * 60000).toISOString(),
+      contact_person: 'Ananya',
+      contact_number: '9820222301',
+      transport_available: true,
+      handling_requirements_accepted: true,
+    });
+    const approved = await dataService.approveCollectionRequest(req.id, donorId);
+
+    for (let i = 0; i < 5; i += 1) {
+      await expect(
+        dataService.confirmPickup({
+          collectionId: approved.collection_id,
+          actorId: collector1,
+          pickupCode: '000000',
+        })
+      ).rejects.toThrow();
+    }
+
+    // Even the original valid code MUST fail once locked
+    await expect(
+      dataService.confirmPickup({
+        collectionId: approved.collection_id,
+        actorId: collector1,
+        pickupCode: approved.pickup_code,
+      })
+    ).rejects.toThrow(/locked|5\/5/i);
+
+    // Collector cannot reissue pickup code
+    await expect(dataService.reissuePickupCode(approved.collection_id, collector1)).rejects.toThrow(
+      /only the listing donor/i
+    );
+
+    // Donor reissues new code, invalidates old code, and unlocks pickup
+    const reissued = await dataService.reissuePickupCode(approved.collection_id, donorId);
+    await dataService.confirmPickup({
+      collectionId: approved.collection_id,
+      actorId: collector1,
+      pickupCode: reissued.pickup_code,
+    });
+    const cols = await dataService.getCollectionsForUser(collector1);
+    const updated = cols.find((c) => c.id === approved.collection_id);
+    expect(updated?.status).toBe('collected');
+  });
 });
 

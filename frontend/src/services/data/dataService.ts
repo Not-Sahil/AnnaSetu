@@ -56,6 +56,8 @@ export interface CreateListingInput {
   contact_person: string;
   contact_number: string;
   pickup_instructions?: string;
+  allocation_mode?: 'whole' | 'split';
+  minimum_claim_quantity?: number | null;
   status: 'draft' | 'available';
   checklist_data: FoodSafetyChecklistData;
 }
@@ -768,7 +770,7 @@ export const dataService = {
     rejectAtPickup?: boolean;
   }): Promise<void> {
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.rpc('confirm_collection_pickup', {
+      const { data, error } = await supabase.rpc('confirm_collection_pickup', {
         p_collection_id: params.collectionId,
         p_pickup_code: params.pickupCode || null,
         p_actual_collected_quantity: params.actualQuantity ?? null,
@@ -777,6 +779,11 @@ export const dataService = {
         p_reject_at_pickup: Boolean(params.rejectAtPickup),
       });
       if (error) throw new Error(error.message);
+      if (data && typeof data === 'object' && (data as { verified?: boolean; error?: string }).verified === false) {
+        throw new Error(
+          (data as { error?: string }).error || 'Pickup verification failed.'
+        );
+      }
       return;
     }
 
@@ -805,12 +812,23 @@ export const dataService = {
     if (new Date(listing.safe_consume_by).getTime() <= Date.now()) {
       throw new Error('Cannot confirm pickup after the declared safe-consume-by deadline.');
     }
-    if (
-      params.actorId === col.collector_id &&
-      col.pickup_code_plain &&
-      params.pickupCode?.trim() !== col.pickup_code_plain
-    ) {
-      throw new Error('Invalid one-time pickup code.');
+    if (params.actorId === col.collector_id) {
+      const attempts = col.pickup_code_attempts ?? 0;
+      if (attempts >= 5) {
+        throw new Error(
+          'Too many invalid pickup code attempts (5/5). Ask the donor to reissue a new pickup code or confirm handover directly.'
+        );
+      }
+      if (col.pickup_code_plain && params.pickupCode?.trim() !== col.pickup_code_plain) {
+        col.pickup_code_attempts = attempts + 1;
+        saveMockState(state);
+        const remaining = Math.max(0, 5 - col.pickup_code_attempts);
+        throw new Error(
+          remaining === 0
+            ? 'Maximum pickup verification attempts reached (5/5). Verification locked; ask the donor to reissue a new pickup code.'
+            : `Invalid one-time pickup code (${remaining} attempts remaining).`
+        );
+      }
     }
 
     col.status = 'collected';
@@ -834,6 +852,31 @@ export const dataService = {
       created_at: nowIso,
     });
     saveMockState(state);
+  },
+
+  async reissuePickupCode(collectionId: string, actorId: string): Promise<{ pickup_code: string; collection_reference: string }> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.rpc('reissue_collection_pickup_code', {
+        p_collection_id: collectionId,
+      });
+      if (error) throw new Error(error.message);
+      const res = data as { pickup_code: string; collection_reference: string };
+      return res;
+    }
+    const state = loadMockState();
+    const col = state.collections.find((c) => c.id === collectionId);
+    if (!col) throw new Error('Collection record not found.');
+    if (col.donor_id !== actorId) throw new Error('Only the listing donor may reissue pickup codes.');
+    if (col.status !== 'reserved') throw new Error('Pickup code can only be reissued while reserved.');
+    const listing = state.listings.find((l) => l.id === col.listing_id);
+    if (!listing || new Date(listing.safe_consume_by).getTime() <= Date.now()) {
+      throw new Error('Cannot reissue pickup code for an expired food listing.');
+    }
+    const nextCode = String(Math.floor(100000 + Math.random() * 900000));
+    col.pickup_code_plain = nextCode;
+    col.pickup_code_attempts = 0;
+    saveMockState(state);
+    return { pickup_code: nextCode, collection_reference: col.collection_reference };
   },
 
   async confirmRedistribution(params: {

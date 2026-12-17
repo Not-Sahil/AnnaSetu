@@ -120,6 +120,8 @@ export interface FoodListing {
   contact_number: string;
   pickup_instructions?: string | null;
   status: ListingStatus;
+  allocation_mode?: 'whole' | 'split';
+  minimum_claim_quantity?: number | null;
   is_demo?: boolean;
   created_at: string;
   updated_at: string;
@@ -156,6 +158,7 @@ export interface CollectionRecord {
   collector_id: string;
   collection_reference: string;
   pickup_code_plain?: string; // Only visible in memory right after approval or in demo sandbox
+  pickup_code_attempts?: number;
   pickup_code_expires_at: string;
   pickup_confirmed_at?: string | null;
   pickup_confirmed_by?: string | null;

@@ -102,7 +102,7 @@ export function DashboardLayout({
   }
   if (flags.demandIntelligence) v2Nav.push({ to: '/demand-map', label: 'Demand Heatmap', icon: MapPin });
   if (flags.csrPortal) v2Nav.push({ to: '/csr/dashboard', label: 'CSR Portal', icon: Award });
-  if (Object.values(flags).some(Boolean)) {
+  if (flags.smartSplitAllocation && isMockMode) {
     v2Nav.push({ to: '/demo/v2', label: 'v2 Wedding Demo', icon: Sparkles });
   }
 

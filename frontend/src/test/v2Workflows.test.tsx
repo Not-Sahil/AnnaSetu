@@ -99,6 +99,35 @@ describe('AnnaSetu v2 Split Allocation, Overbooking Prevention & Food Passport',
     expect(passport).not.toBeNull();
     expect(passport?.allocated_quantity).toBe(120);
     expect((passport as unknown as Record<string, unknown>).pickup_code_plain).toBeUndefined();
+
+    // Verify 5-attempt lockout on partial pickup and donor reissue recovery
+    const allocs = await v2DataService.getSplitAllocationsForListing(listing.id);
+    const firstAlloc = allocs[0];
+    for (let i = 0; i < 5; i += 1) {
+      await expect(
+        v2DataService.confirmPartialPickup({
+          allocationId: firstAlloc.id,
+          actorId: firstAlloc.collector_id,
+          pickupCode: '999999',
+        })
+      ).rejects.toThrow();
+    }
+    await expect(
+      v2DataService.confirmPartialPickup({
+        allocationId: firstAlloc.id,
+        actorId: firstAlloc.collector_id,
+        pickupCode: firstAlloc.pickup_code_plain,
+      })
+    ).rejects.toThrow(/locked/i);
+
+    const freshCreds = await v2DataService.reissuePartialPickupCredentials(firstAlloc.id, donorId);
+    await v2DataService.confirmPartialPickup({
+      allocationId: firstAlloc.id,
+      actorId: firstAlloc.collector_id,
+      pickupCode: freshCreds.pickup_code,
+    });
+    const afterAllocs = await v2DataService.getSplitAllocationsForListing(listing.id);
+    expect(afterAllocs.find((a) => a.id === firstAlloc.id)?.status).toBe('collected');
   });
 });
 

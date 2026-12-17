@@ -153,9 +153,10 @@ export function DonorForecastPage() {
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
           <span>
-            <strong>Important:</strong> Forecasts do <strong>not</strong> publish confirmed food
-            listings. Donors must verify actual prepared surplus and food safety declarations before
-            publishing a live donation. {modelMeta?.disclaimer}
+            <strong>Important (Synthetic Training Data):</strong> Forecasts are generated from synthetic
+            demonstration records and do <strong>not</strong> publish confirmed food listings. Donors
+            must verify actual prepared surplus and food safety declarations before publishing a
+            live donation. {modelMeta?.disclaimer}
           </span>
         </div>
 

@@ -22,21 +22,21 @@ export type FeatureFlagKey =
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
 /**
- * Default v2 feature flags. Each module flag is enabled only after
- * its implementation and regression tests pass.
+ * Verified active AnnaSetu v2 feature flags for controlled hackathon demonstration.
+ * Mock-only, incomplete, or pending-migration modules remain disabled (`false`).
  */
 const DEFAULT_FLAGS: FeatureFlags = {
-  smartSplitAllocation: false,
-  emergencyRescue: false,
-  surplusForecasting: false,
-  demandIntelligence: false,
-  routeOptimisation: false,
-  digitalFoodPassport: false,
+  smartSplitAllocation: true,
+  emergencyRescue: true,
+  surplusForecasting: true,
+  demandIntelligence: true,
+  routeOptimisation: true,
+  digitalFoodPassport: true,
   volunteerNetwork: false,
   wasteRecovery: false,
   recurringDonations: false,
   eventRescue: false,
-  aiCopilot: false,
+  aiCopilot: true,
   advancedAnalytics: false,
   adminVerification: false,
   pushNotifications: false,

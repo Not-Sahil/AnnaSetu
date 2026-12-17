@@ -1,23 +1,20 @@
-# AnnaSetu v2 Regression & Test Report
+# AnnaSetu v2 Post-Migration Test Report
 
-**Branch:** `feature/annasetu-v2` (compared against `main` @ `b24d916`)  
+**Branch:** `feature/annasetu-v2` (checkpoints: `b24d916` v1 stable, `6f0a7c3` v2 pre-hardening)  
 **Date:** 2026-12-17  
 
 ---
 
-## Executed Test Suites
+## Executed Test & Build Suites
 
-| Suite | Scope | Command | Result |
-|---|---|---|---|
-| Backend `pytest` | v1 matching, impact, safety, JWT auth, concurrency lock + v2 flags, OR-Tools split allocation, SOS rescue, demand summary, ML forecasting (XGBoost/RF + leakage guard), OR-Tools VRPTW routing, advanced net-benefit analytics, Copilot EN/HI/MR, Vision boundaries, SQL security checks (`009`–`012`) | `cd backend && .\.venv\Scripts\python.exe -m pytest -v` | **28 / 28 PASSED** (3.34s) |
-| Frontend `vitest` | Feature flags (2), v1 domain & double-booking (6), v2 300-meal split allocation + overbooking lock + public passport (1), UI components (3) | `cd frontend && npm test` | **12 / 12 PASSED** (4 files, 4.44s) |
-| Frontend `eslint` | TypeScript + React Hooks lint rules | `cd frontend && npm run lint` | **0 errors** (3 `react-refresh/only-export-components` warnings) |
-| Frontend Typecheck & Build | Full `tsc -b` + `vite build` + `vite-plugin-pwa` SW generation | `cd frontend && npm run build` | **PASSED** (`dist/sw.js` & `manifest.webmanifest` built in 7.44s) |
-| Flag-Disabled v1 Build | Production build with `VITE_DISABLE_ALL_V2_FLAGS="true"` | `cd frontend; $env:VITE_DISABLE_ALL_V2_FLAGS="true"; npm run build` | **PASSED** (7.46s) |
-| Playwright E2E | Public landing + `/demo` live flow | `cd frontend && npx playwright test --reporter=list` | **0 / 1 FAILED** at `annasetu.spec.ts:17` (pre-existing mock-only assertion mismatch in live-Supabase mode, matching `docs/V1_BASELINE_REPORT.md`) |
-
----
-
-## Compatibility & Migration Notes
-- Additive SQL migrations `009`, `010`, `011`, and `012` (`supabase/migrations/012_v2_compatibility_and_security_fixes.sql`) have **not** been applied to the user's live Supabase database (per Section 2.5 migration safety).
-- All 19 v2 feature flags default to `false` until migrations `009`–`012` are applied in an isolated Supabase environment and flags are explicitly enabled.
+| Suite | Scope | Exact Command | Outcome | Notes |
+|---|---|---|---|---|
+| Backend Unit & Security `pytest` | v1 matching/safety/impact/JWT/concurrency + v2 flags, split OR-Tools, SOS, demand, ML pipeline, VRPTW routing, net impact, Copilot, Vision, SQL assertions (`009`–`013`), pickup lockout simulation | `cd backend; .\.venv\Scripts\python.exe -m pytest -v` | **30 PASSED, 1 SKIPPED** (4.19s) | `tests/test_live_db_integration.py` skipped cleanly until `RUN_LIVE_DB_TESTS=1` on isolated staging DB with `012`+`013` applied |
+| Frontend `vitest` | Feature flags (2), v1 domain & pickup lockout + donor reissue (7), v2 300-meal split + partial lockout/reissue + passport (1), UI components (3) | `cd frontend; npm test` | **13 PASSED** (4 files, 5.10s) | All assertions executed cleanly in JSDOM mock sandbox |
+| ESLint | TypeScript & React Hooks lint rules | `cd frontend; npm run lint` | **0 errors, 2 warnings** | Pre-existing `react-refresh/only-export-components` in `AuthContext.tsx` & `NotificationsContext.tsx` |
+| TypeScript & Vite Build | `tsc -b` + Vite bundle + `VitePWA` (`dist/sw.js`) | `cd frontend; npm run build` | **PASSED** (7.14s) | Zero type errors |
+| Flag-Disabled v1 Build | Production build forcing v1 flag-off baseline | `cd frontend; $env:VITE_DISABLE_ALL_V2_FLAGS="true"; npm run build` | **PASSED** | Clean build (`flag_off_build=0`) |
+| Playwright E2E (`mock` project) | Landing, `/impact` pre/post redistribution check, `/demo` whole workflow, double-booking rejection proof, pickup + redistribution | `cd frontend; npx playwright test --project=mock --reporter=list` | **1 PASSED** (7.0s) | Runs against Vite `--mode e2e-mock` without touching `.env` |
+| Playwright E2E (`staging` project) | Live Supabase `/demo` + `/impact` E2E | `RUN_STAGING_E2E=1 npx playwright test --project=staging` | **NOT EXECUTED** | Deliberately skipped against connected Supabase until `012`–`013` are applied and isolated staging write approval is granted |
+| Live DB Read-Only Verification | Anon public RPCs/tables, private table anon blocks, authenticated donor/collector RLS/RPC negative checks | Inline Python probe (`task-680`, `task-612`, `task-623`) | **EXECUTED (READ-ONLY)** | Verified `009`–`011` applied; caught `012` unapplied & missing `service_role` grants fixed in `013` |
+| Live PostgreSQL Multi-Session Concurrency & 8-Role RLS Matrix | `tests/test_live_db_integration.py` | `RUN_LIVE_DB_TESTS=1 pytest tests/test_live_db_integration.py` | **SKIPPED (GATED)** | Blocked by unapplied `012` & `013` and non-mutation rule on connected DB |

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Eye, ImagePlus, Save, Send } from 'lucide-react';
 import type { FoodListing, FoodSafetyChecklistData } from '@/types/domain';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { dataService, type CreateListingInput } from '@/services/data/dataService';
 import { getDefaultChecklist, SAFETY_CHECKLIST_ITEMS } from '@/utils/urgency';
 import { FoodSafetyChecklist } from '@/components/food/FoodComponents';
@@ -94,6 +95,13 @@ export function FoodListingForm({
   onSuccess: (saved: FoodListing) => void;
 }) {
   const { user, profile } = useAuth();
+  const flags = useFeatureFlags();
+  const [allocationMode, setAllocationMode] = useState<'whole' | 'split'>(
+    existingListing?.allocation_mode || 'whole'
+  );
+  const [minClaimQty, setMinClaimQty] = useState<string>(
+    existingListing?.minimum_claim_quantity ? String(existingListing.minimum_claim_quantity) : '10'
+  );
   const [checklist, setChecklist] = useState<FoodSafetyChecklistData>(
     existingListing?.safety_check?.checklist_data || getDefaultChecklist(false)
   );
@@ -231,6 +239,13 @@ export function FoodListingForm({
           contact_person: values.contact_person,
           contact_number: values.contact_number,
           pickup_instructions: values.pickup_instructions,
+          ...(flags.smartSplitAllocation && !existingListing
+            ? {
+                allocation_mode: allocationMode,
+                minimum_claim_quantity:
+                  allocationMode === 'split' && Number(minClaimQty) > 0 ? Number(minClaimQty) : null,
+              }
+            : {}),
           status: targetStatus,
           checklist_data: checklist,
         };
@@ -359,6 +374,35 @@ export function FoodListingForm({
                 <img src={imageUrl} alt="Uploaded preview" className="mt-2 h-24 w-40 rounded-xl object-cover border" />
               )}
             </div>
+
+            {flags.smartSplitAllocation && !existingListing && (
+              <div className="sm:col-span-2 rounded-2xl border border-emerald-900/15 bg-[#FAFAF5] p-4 space-y-3">
+                <label className="flex items-center gap-2.5 text-xs font-bold text-[#14532D] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={allocationMode === 'split'}
+                    onChange={(e) => setAllocationMode(e.target.checked ? 'split' : 'whole')}
+                    className="h-4 w-4 accent-[#166534]"
+                  />
+                  Allow Smart Split Allocation across multiple compatible NGOs
+                </label>
+                {allocationMode === 'split' && (
+                  <div className="max-w-xs">
+                    <label className="block text-[11px] font-bold text-[#64748B]">
+                      Minimum Claim Quantity (same unit as donation)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      step="any"
+                      value={minClaimQty}
+                      onChange={(e) => setMinClaimQty(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

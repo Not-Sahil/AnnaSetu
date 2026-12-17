@@ -155,7 +155,7 @@ export function CollectorRoutePlannerPage() {
   return (
     <DashboardLayout
       title="Intelligent Route Planner"
-      subtitle="Multi-stop pickup sequencing with capacity & time-window constraints."
+      subtitle="Estimated multi-stop pickup sequence (road/travel durations are illustrative estimates, not live traffic)."
     >
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-12">

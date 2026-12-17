@@ -246,24 +246,46 @@ export const v2DataService = {
     pickupQrToken?: string;
   }): Promise<void> {
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase.rpc('confirm_partial_pickup', {
+      const { data, error } = await supabase.rpc('confirm_partial_pickup', {
         p_allocation_id: params.allocationId,
         p_pickup_code: params.pickupCode || null,
         p_pickup_qr_token: params.pickupQrToken || null,
       });
       if (error) throw new Error(error.message);
+      if (data && typeof data === 'object' && (data as { verified?: boolean; error?: string }).verified === false) {
+        throw new Error((data as { error?: string }).error || 'Pickup verification failed.');
+      }
       return;
     }
     const v2 = loadMockV2State();
     const alloc = v2.splitAllocations.find((a) => a.id === params.allocationId);
     if (!alloc) throw new Error('Allocation not found.');
+    if (params.actorId !== alloc.donor_id && params.actorId !== alloc.collector_id) {
+      throw new Error('Unauthorised.');
+    }
     if (alloc.status === 'collected') return;
-    if (
-      params.actorId === alloc.collector_id &&
-      params.pickupCode !== alloc.pickup_code_plain &&
-      params.pickupQrToken !== alloc.pickup_qr_token_plain
-    ) {
-      throw new Error('Invalid pickup code or QR verification token.');
+    if (alloc.status !== 'reserved') {
+      throw new Error(`Pickup cannot be confirmed in status ${alloc.status}.`);
+    }
+    if (params.actorId === alloc.collector_id) {
+      const attempts = alloc.pickup_code_attempts ?? 0;
+      if (attempts >= 5) {
+        throw new Error(
+          'Pickup verification locked after 5 failed attempts. Ask the donor to reissue pickup credentials.'
+        );
+      }
+      const codeOk = Boolean(params.pickupCode && params.pickupCode.trim() === alloc.pickup_code_plain);
+      const qrOk = Boolean(params.pickupQrToken && params.pickupQrToken.trim() === alloc.pickup_qr_token_plain);
+      if (!codeOk && !qrOk) {
+        alloc.pickup_code_attempts = attempts + 1;
+        saveMockV2State(v2);
+        const rem = Math.max(0, 5 - alloc.pickup_code_attempts);
+        throw new Error(
+          rem === 0
+            ? 'Maximum verification attempts reached (5/5). Locked until donor reissues pickup credentials.'
+            : `Invalid pickup code or QR verification token (${rem} attempts remaining).`
+        );
+      }
     }
     alloc.status = 'collected';
     const passport = v2.passports[alloc.collection_reference];
@@ -279,6 +301,35 @@ export const v2DataService = {
       });
     }
     saveMockV2State(v2);
+  },
+
+  async reissuePartialPickupCredentials(
+    allocationId: string,
+    actorId: string
+  ): Promise<{ pickup_code: string; pickup_qr_token: string; collection_reference: string }> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.rpc('reissue_partial_pickup_credentials', {
+        p_allocation_id: allocationId,
+      });
+      if (error) throw new Error(error.message);
+      return data as { pickup_code: string; pickup_qr_token: string; collection_reference: string };
+    }
+    const v2 = loadMockV2State();
+    const alloc = v2.splitAllocations.find((a) => a.id === allocationId);
+    if (!alloc) throw new Error('Split allocation not found.');
+    if (alloc.donor_id !== actorId) throw new Error('Only the listing donor may reissue credentials.');
+    if (alloc.status !== 'reserved') throw new Error('Credentials can only be reissued while reserved.');
+    const nextCode = String(Math.floor(100000 + Math.random() * 900000));
+    const nextQr = `QR-${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
+    alloc.pickup_code_plain = nextCode;
+    alloc.pickup_qr_token_plain = nextQr;
+    alloc.pickup_code_attempts = 0;
+    saveMockV2State(v2);
+    return {
+      pickup_code: nextCode,
+      pickup_qr_token: nextQr,
+      collection_reference: alloc.collection_reference,
+    };
   },
 
   async confirmPartialRedistribution(params: {

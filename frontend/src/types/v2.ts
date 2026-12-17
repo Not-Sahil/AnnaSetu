@@ -42,6 +42,7 @@ export interface SplitAllocationRecord {
   collection_reference: string;
   pickup_code_plain?: string;
   pickup_qr_token_plain?: string;
+  pickup_code_attempts?: number;
   status: 'reserved' | 'collected' | 'completed' | 'cancelled' | 'rejected_at_pickup';
   actual_meals_served?: number | null;
   actual_redistributed_weight_kg?: number | null;

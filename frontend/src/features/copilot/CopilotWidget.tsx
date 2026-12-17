@@ -119,7 +119,10 @@ export function CopilotWidget() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#166534]" />
-              <span className="text-sm font-extrabold text-[#1F2937]">AnnaSetu AI Copilot</span>
+              <div>
+                <span className="text-sm font-extrabold text-[#1F2937]">AnnaSetu Copilot</span>
+                <p className="text-[10px] font-semibold text-[#64748B]">Rule-based assistant (EN/HI/MR)</p>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <select

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, PlayCircle, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { getDashboardPathForRole } from '@/components/layout/ProtectedRoute';
+import { getDashboardPathForRole } from '@/utils/roleRouting';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 

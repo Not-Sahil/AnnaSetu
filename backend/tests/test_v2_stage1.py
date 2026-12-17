@@ -12,9 +12,32 @@ def test_v2_flags_endpoint_defaults_to_disabled():
     assert res.status_code == 200
     body = res.json()
     assert body["disable_all_v2_flags"] is False
-    assert all(val is False for val in body["flags"].values())
-    assert "smartSplitAllocation" in body["flags"]
-    assert "csrPortal" in body["flags"]
+    # Verified sprint modules active; mock/incomplete/pending-014 modules remain disabled
+    for enabled_key in (
+        "smartSplitAllocation",
+        "surplusForecasting",
+        "routeOptimisation",
+        "demandIntelligence",
+        "digitalFoodPassport",
+        "emergencyRescue",
+        "aiCopilot",
+    ):
+        assert body["flags"][enabled_key] is True
+    for disabled_key in (
+        "volunteerNetwork",
+        "wasteRecovery",
+        "recurringDonations",
+        "eventRescue",
+        "advancedAnalytics",
+        "adminVerification",
+        "pushNotifications",
+        "multilingualSupport",
+        "pwaSupport",
+        "foodImageRecognition",
+        "coldChainMonitoring",
+        "csrPortal",
+    ):
+        assert body["flags"][disabled_key] is False
     app.dependency_overrides.clear()
 
 

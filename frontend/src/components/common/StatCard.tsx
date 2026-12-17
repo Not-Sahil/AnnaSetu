@@ -25,7 +25,12 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{label}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937]">{value}</p>
+          <p
+            data-testid={`stat-value-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+            className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937]"
+          >
+            {value}
+          </p>
           {subtext && <p className="mt-1 text-xs text-[#64748B]">{subtext}</p>}
         </div>
         <div className={`rounded-xl p-2.5 ${accentMap[accent]}`}>

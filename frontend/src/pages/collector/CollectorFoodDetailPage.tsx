@@ -3,8 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AlertTriangle, MapPin, ShieldAlert, Truck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { dataService } from '@/services/data/dataService';
+import { v2DataService } from '@/services/data/v2DataService';
 import type { FoodListing } from '@/types/domain';
+import type { SplitAllocationSummary } from '@/types/v2';
 import { evaluateMatchFallback } from '@/utils/matching';
 import {
   CATEGORY_DEFAULT_IMAGES,
@@ -32,9 +35,12 @@ function toLocalInput(iso: string): string {
 export function CollectorFoodDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user, profile, collectorPrefs } = useAuth();
+  const flags = useFeatureFlags();
   const navigate = useNavigate();
 
   const [listing, setListing] = useState<FoodListing | null>(null);
+  const [splitSummary, setSplitSummary] = useState<SplitAllocationSummary | null>(null);
+  const [requestedQty, setRequestedQty] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,10 +62,21 @@ export function CollectorFoodDetailPage() {
           const preferred = Math.max(Date.now() + 20 * 60000, new Date(item.pickup_start).getTime());
           const clamped = Math.min(preferred, new Date(item.pickup_end).getTime());
           setRequestedPickupAt(toLocalInput(new Date(clamped).toISOString()));
+          if (flags.smartSplitAllocation && item.allocation_mode === 'split') {
+            v2DataService
+              .getSplitAllocationSummary(item.id)
+              .then((sum) => {
+                setSplitSummary(sum);
+                setRequestedQty(
+                  String(Math.min(sum.remaining_quantity || item.quantity, Math.max(sum.minimum_claim_quantity || 10, Math.round(item.quantity / 2))))
+                );
+              })
+              .catch(() => setSplitSummary(null));
+          }
         }
       })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, flags.smartSplitAllocation]);
 
   const handleSubmitRequest = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,16 +87,35 @@ export function CollectorFoodDetailPage() {
     }
     setSubmitting(true);
     try {
-      await dataService.submitCollectionRequest(user.id, {
-        listing_id: listing.id,
-        requested_pickup_at: new Date(requestedPickupAt).toISOString(),
-        contact_person: contactPerson,
-        contact_number: contactNumber,
-        transport_available: transportAvailable,
-        handling_requirements_accepted: acceptedHandling,
-        message,
-      });
-      toast.success('Collection request submitted! The donor has been notified.');
+      if (flags.smartSplitAllocation && listing.allocation_mode === 'split') {
+        const qtyNum = Number(requestedQty);
+        if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+          throw new Error('Enter a valid partial quantity.');
+        }
+        await v2DataService.requestPartialCollection({
+          listingId: listing.id,
+          collectorId: user.id,
+          requestedQuantity: qtyNum,
+          requestedPickupAt: new Date(requestedPickupAt).toISOString(),
+          contactPerson,
+          contactNumber,
+          transportAvailable,
+          handlingAccepted: acceptedHandling,
+          message,
+        });
+        toast.success(`Partial collection request (${qtyNum} ${listing.unit}) submitted!`);
+      } else {
+        await dataService.submitCollectionRequest(user.id, {
+          listing_id: listing.id,
+          requested_pickup_at: new Date(requestedPickupAt).toISOString(),
+          contact_person: contactPerson,
+          contact_number: contactNumber,
+          transport_available: transportAvailable,
+          handling_requirements_accepted: acceptedHandling,
+          message,
+        });
+        toast.success('Collection request submitted! The donor has been notified.');
+      }
       navigate('/collector/requests');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to submit request');
@@ -197,6 +233,30 @@ export function CollectorFoodDetailPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmitRequest} className="mt-4 space-y-3.5">
+                  {flags.smartSplitAllocation && listing.allocation_mode === 'split' && (
+                    <div className="rounded-xl border border-emerald-900/15 bg-[#DCFCE7]/40 p-3 space-y-2">
+                      <p className="text-xs font-bold text-[#14532D]">
+                        Smart Split Donation • Remaining:{' '}
+                        {splitSummary?.remaining_quantity ?? listing.quantity} / {listing.quantity}{' '}
+                        {listing.unit}
+                      </p>
+                      <div>
+                        <label className="block text-[11px] font-bold">
+                          Requested Quantity ({listing.unit})
+                        </label>
+                        <input
+                          type="number"
+                          min={listing.minimum_claim_quantity ?? 1}
+                          max={splitSummary?.remaining_quantity ?? listing.quantity}
+                          step="any"
+                          required
+                          value={requestedQty}
+                          onChange={(e) => setRequestedQty(e.target.value)}
+                          className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-bold">Requested Pickup Time</label>
                     <input
