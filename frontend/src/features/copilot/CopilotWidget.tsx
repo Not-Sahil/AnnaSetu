@@ -110,18 +110,18 @@ export function CopilotWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-[#166534] px-4 py-3 text-xs font-bold text-white shadow-elevated hover:bg-[#14532D]"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#183B28] bg-[#214E36] px-4 py-2.5 text-xs font-medium text-white shadow-elevated transition-colors hover:bg-[#183B28]"
         >
           <Bot className="h-4 w-4" /> AnnaSetu Copilot
         </button>
       ) : (
-        <div className="w-80 sm:w-96 rounded-3xl border border-emerald-900/15 bg-white p-5 shadow-elevated">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="w-80 rounded-lg border border-[#DFE5DE] bg-white p-4 shadow-elevated sm:w-96">
+          <div className="flex items-center justify-between border-b border-[#DFE5DE] pb-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#166534]" />
+              <Sparkles className="h-4 w-4 text-[#214E36]" />
               <div>
-                <span className="text-sm font-extrabold text-[#1F2937]">AnnaSetu Copilot</span>
-                <p className="text-[10px] font-semibold text-[#64748B]">Rule-based assistant (EN/HI/MR)</p>
+                <span className="text-sm font-semibold text-[#202822]">AnnaSetu Copilot</span>
+                <p className="text-[11px] text-[#647067]">Rule-based assistant (EN/HI/MR)</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -129,19 +129,24 @@ export function CopilotWidget() {
                 value={lang}
                 onChange={(e) => setLang(e.target.value as 'en' | 'hi' | 'mr')}
                 aria-label="Copilot language"
-                className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold"
+                className="rounded border border-[#DFE5DE] bg-white px-2 py-1 text-[11px] font-medium text-[#202822]"
               >
                 <option value="en">EN</option>
                 <option value="hi">HI</option>
                 <option value="mr">MR</option>
               </select>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close copilot">
-                <X className="h-4 w-4 text-slate-500" />
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close copilot"
+                className="rounded p-1 text-[#647067] hover:bg-[#F7F7F2] hover:text-[#202822]"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <p className="mt-2.5 text-[11px] text-[#64748B]">
+          <p className="mt-2.5 text-[11px] text-[#647067]">
             Describe surplus food (EN/HI/MR), e.g. &ldquo;Mere restaurant mein 80 veg meals bache hain. Shaam 7 baje tak pickup.&rdquo;
           </p>
 
@@ -151,36 +156,38 @@ export function CopilotWidget() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type or speak surplus details..."
-              className="flex-1 rounded-xl border border-slate-200 p-2.5 text-xs"
+              className="input-field flex-1 text-xs"
             />
           </div>
 
-          <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="mt-2.5 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleVoice}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-[#1F2937]"
+              className="btn-secondary text-xs"
             >
-              <Mic className="h-3.5 w-3.5 text-[#166534]" />
+              <Mic className="h-3.5 w-3.5 text-[#214E36]" />
               {listening ? 'Listening...' : 'Voice'}
             </button>
             <button
               type="button"
               onClick={handleAnalyze}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-3.5 py-1.5 text-xs font-bold text-white"
+              className="btn-primary text-xs"
             >
               <Send className="h-3.5 w-3.5" /> Extract Draft
             </button>
           </div>
 
           {result && (
-            <div className="mt-3 space-y-2 rounded-2xl bg-[#FAFAF5] p-3 text-xs border border-emerald-900/10">
-              <p className="font-bold text-[#14532D]">{result.title} — {result.quantity} {result.unit}</p>
-              <p className="text-[11px] text-[#1F2937]">{result.assistant_reply}</p>
+            <div className="mt-3 space-y-2 rounded-md border border-[#DFE5DE] bg-[#F7F7F2] p-3 text-xs">
+              <p className="font-semibold text-[#214E36] tabular-nums">
+                {result.title} — {result.quantity} {result.unit}
+              </p>
+              <p className="text-[11px] text-[#202822]">{result.assistant_reply}</p>
               <button
                 type="button"
                 onClick={() => navigate('/donor/post-surplus')}
-                className="w-full rounded-xl bg-[#DCFCE7] py-1.5 text-[11px] font-bold text-[#14532D]"
+                className="btn-secondary w-full justify-center bg-[#E8EEE5] text-[11px] text-[#214E36]"
               >
                 Open Donation Form to Complete Safety Checks →
               </button>

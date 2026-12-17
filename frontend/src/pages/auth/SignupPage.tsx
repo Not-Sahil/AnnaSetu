@@ -137,20 +137,21 @@ export function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5] px-4 py-10">
-      <div className="mx-auto max-w-2xl rounded-3xl border border-emerald-900/10 bg-white p-6 sm:p-8 shadow-elevated">
+    <div className="min-h-screen bg-[#F7F7F2] px-4 py-10">
+      <div className="mx-auto max-w-2xl rounded-lg border border-[#DFE5DE] bg-white p-6 sm:p-8">
         <Link to="/">
           <AnnaSetuLogo />
         </Link>
-        <h1 className="mt-5 text-2xl font-extrabold text-[#1F2937]">Create an AnnaSetu Account</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          New organisations register as <strong>Unverified</strong> until reviewed.
+        <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#202822]">
+          Create an AnnaSetu Account
+        </h1>
+        <p className="mt-1 text-sm text-[#647067]">
+          New organisations register as <strong className="font-medium text-[#202822]">Unverified</strong> until reviewed.
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5">
-          {/* Role Switch */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B]">
+            <label className="block text-xs font-medium uppercase tracking-wider text-[#647067]">
               Select Your Role
             </label>
             <div className="mt-2 grid grid-cols-2 gap-3">
@@ -162,16 +163,16 @@ export function SignupPage() {
                     setValue('role', r);
                     setValue('organisation_type', r === 'donor' ? 'Restaurant' : 'NGO');
                   }}
-                  className={`rounded-2xl border p-3.5 text-left transition-all ${
+                  className={`rounded-lg border p-3.5 text-left transition-colors ${
                     role === r
-                      ? 'border-[#166534] bg-[#DCFCE7]/60 ring-2 ring-[#166534]/20'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'border-[#214E36] bg-[#E8EEE5]/60'
+                      : 'border-[#DFE5DE] bg-white hover:bg-[#F7F7F2]'
                   }`}
                 >
-                  <p className="text-sm font-bold text-[#1F2937]">
+                  <p className="text-sm font-semibold text-[#202822]">
                     {r === 'donor' ? 'Food Donor' : 'Collector / NGO'}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#64748B]">
+                  <p className="mt-0.5 text-xs text-[#647067]">
                     {r === 'donor'
                       ? 'Restaurants, hotels, bakeries, caterers'
                       : 'NGOs, food banks, shelters, kitchens'}
@@ -183,31 +184,24 @@ export function SignupPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold">Full Name</label>
-              <input
-                {...register('full_name')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-              {errors.full_name && <p className="mt-1 text-xs text-[#DC2626]">{errors.full_name.message}</p>}
+              <label className="block text-xs font-medium text-[#202822]">Full Name</label>
+              <input {...register('full_name')} className="input-field mt-1.5" />
+              {errors.full_name && <p className="mt-1 text-xs text-[#B42318]">{errors.full_name.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-bold">Organisation / Business Name</label>
-              <input
-                {...register('organisation_name')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+              <label className="block text-xs font-medium text-[#202822]">
+                Organisation / Business Name
+              </label>
+              <input {...register('organisation_name')} className="input-field mt-1.5" />
               {errors.organisation_name && (
-                <p className="mt-1 text-xs text-[#DC2626]">{errors.organisation_name.message}</p>
+                <p className="mt-1 text-xs text-[#B42318]">{errors.organisation_name.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold">Organisation Type</label>
-              <select
-                {...register('organisation_type')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
+              <label className="block text-xs font-medium text-[#202822]">Organisation Type</label>
+              <select {...register('organisation_type')} className="input-field mt-1.5">
                 {role === 'donor' ? (
                   <>
                     <option value="Restaurant">Restaurant</option>
@@ -231,117 +225,104 @@ export function SignupPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold">Phone Number</label>
+              <label className="block text-xs font-medium text-[#202822]">Phone Number</label>
               <input
                 {...register('phone')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
                 placeholder="+91-98200-00000"
               />
-              {errors.phone && <p className="mt-1 text-xs text-[#DC2626]">{errors.phone.message}</p>}
+              {errors.phone && <p className="mt-1 text-xs text-[#B42318]">{errors.phone.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-bold">Email Address</label>
-              <input
-                type="email"
-                {...register('email')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-              {errors.email && <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>}
+              <label className="block text-xs font-medium text-[#202822]">Email Address</label>
+              <input type="email" {...register('email')} className="input-field mt-1.5" />
+              {errors.email && <p className="mt-1 text-xs text-[#B42318]">{errors.email.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-bold">City</label>
-              <input
-                {...register('city')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+              <label className="block text-xs font-medium text-[#202822]">City</label>
+              <input {...register('city')} className="input-field mt-1.5" />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold">Street Address</label>
-              <input
-                {...register('address')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-              {errors.address && <p className="mt-1 text-xs text-[#DC2626]">{errors.address.message}</p>}
+              <label className="block text-xs font-medium text-[#202822]">Street Address</label>
+              <input {...register('address')} className="input-field mt-1.5" />
+              {errors.address && <p className="mt-1 text-xs text-[#B42318]">{errors.address.message}</p>}
             </div>
             <div>
-              <label className="block text-xs font-bold">Postal Code</label>
-              <input
-                {...register('postal_code')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
+              <label className="block text-xs font-medium text-[#202822]">Postal Code</label>
+              <input {...register('postal_code')} className="input-field mt-1.5" />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold">Latitude (Optional)</label>
+              <label className="block text-xs font-medium text-[#202822]">Latitude (Optional)</label>
               <input
                 type="number"
                 step="any"
                 {...register('latitude')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Longitude (Optional)</label>
+              <label className="block text-xs font-medium text-[#202822]">Longitude (Optional)</label>
               <input
                 type="number"
                 step="any"
                 {...register('longitude')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
           </div>
 
           {role === 'collector' && (
-            <div className="space-y-4 rounded-2xl border border-emerald-900/10 bg-[#FAFAF5] p-4">
-              <h2 className="text-sm font-bold text-[#14532D]">
+            <div className="space-y-4 rounded-lg border border-[#DFE5DE] bg-[#F7F7F2] p-4">
+              <h2 className="text-sm font-semibold text-[#202822]">
                 Collector Capacity &amp; Handling Capabilities
               </h2>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-bold">Org Registration No.</label>
+                  <label className="block text-xs font-medium text-[#202822]">Org Registration No.</label>
                   <input
                     {...register('registration_details')}
                     placeholder="Optional"
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="input-field mt-1.5"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold">Daily Food Need (kg)</label>
+                  <label className="block text-xs font-medium text-[#202822]">Daily Food Need (kg)</label>
                   <input
                     type="number"
                     {...register('daily_food_requirement')}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="input-field mt-1.5 tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold">Max Capacity (kg)</label>
+                  <label className="block text-xs font-medium text-[#202822]">Max Capacity (kg)</label>
                   <input
                     type="number"
                     {...register('maximum_collection_capacity')}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="input-field mt-1.5 tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <p className="text-xs font-bold">Accepted Food Categories</p>
+                <p className="text-xs font-medium text-[#202822]">Accepted Food Categories</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((cat) => (
                     <button
                       key={cat}
                       type="button"
                       onClick={() => toggleCategory(cat)}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                         acceptedCategories.includes(cat)
-                          ? 'border-[#166534] bg-[#166534] text-white'
-                          : 'border-slate-200 bg-white text-[#64748B]'
+                          ? 'border-[#214E36] bg-[#214E36] text-white'
+                          : 'border-[#DFE5DE] bg-white text-[#647067] hover:bg-white/80'
                       }`}
                     >
                       {CATEGORY_LABELS[cat]}
@@ -351,17 +332,17 @@ export function SignupPage() {
               </div>
 
               <div>
-                <p className="text-xs font-bold">Dietary Preferences Accepted</p>
+                <p className="text-xs font-medium text-[#202822]">Dietary Preferences Accepted</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(DIETARY_LABELS) as DietaryType[]).map((diet) => (
                     <button
                       key={diet}
                       type="button"
                       onClick={() => toggleDietary(diet)}
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                      className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                         acceptedDietary.includes(diet)
-                          ? 'border-[#166534] bg-[#166534] text-white'
-                          : 'border-slate-200 bg-white text-[#64748B]'
+                          ? 'border-[#214E36] bg-[#214E36] text-white'
+                          : 'border-[#DFE5DE] bg-white text-[#647067] hover:bg-white/80'
                       }`}
                     >
                       {DIETARY_LABELS[diet]}
@@ -372,23 +353,21 @@ export function SignupPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold">Storage Capabilities</label>
-                  <input
-                    {...register('storage_capabilities')}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-medium text-[#202822]">Storage Capabilities</label>
+                  <input {...register('storage_capabilities')} className="input-field mt-1.5" />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold">Operating Hours</label>
-                  <input
-                    {...register('operating_hours')}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                  />
+                  <label className="block text-xs font-medium text-[#202822]">Operating Hours</label>
+                  <input {...register('operating_hours')} className="input-field mt-1.5 tabular-nums" />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937]">
-                <input type="checkbox" {...register('refrigeration_available')} className="h-4 w-4 accent-[#166534]" />
+              <label className="flex items-center gap-2 text-xs font-medium text-[#202822]">
+                <input
+                  type="checkbox"
+                  {...register('refrigeration_available')}
+                  className="h-4 w-4 accent-[#214E36]"
+                />
                 Refrigeration / Cold-chain storage available
               </label>
             </div>
@@ -396,23 +375,19 @@ export function SignupPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold">Password</label>
-              <input
-                type="password"
-                {...register('password')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-              {errors.password && <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>}
+              <label className="block text-xs font-medium text-[#202822]">Password</label>
+              <input type="password" {...register('password')} className="input-field mt-1.5" />
+              {errors.password && <p className="mt-1 text-xs text-[#B42318]">{errors.password.message}</p>}
             </div>
             <div>
-              <label className="block text-xs font-bold">Confirm Password</label>
+              <label className="block text-xs font-medium text-[#202822]">Confirm Password</label>
               <input
                 type="password"
                 {...register('confirm_password')}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
               {errors.confirm_password && (
-                <p className="mt-1 text-xs text-[#DC2626]">{errors.confirm_password.message}</p>
+                <p className="mt-1 text-xs text-[#B42318]">{errors.confirm_password.message}</p>
               )}
             </div>
           </div>
@@ -420,15 +395,15 @@ export function SignupPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#166534] py-3 text-sm font-bold text-white hover:bg-[#14532D] disabled:opacity-60"
+            className="btn-primary w-full py-2.5 text-sm"
           >
             {submitting ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#64748B]">
+        <p className="mt-5 text-center text-xs text-[#647067]">
           Already registered?{' '}
-          <Link to="/login" className="font-bold text-[#166534] hover:underline">
+          <Link to="/login" className="font-medium text-[#214E36] hover:underline">
             Sign in
           </Link>
         </p>
@@ -436,4 +411,3 @@ export function SignupPage() {
     </div>
   );
 }
-

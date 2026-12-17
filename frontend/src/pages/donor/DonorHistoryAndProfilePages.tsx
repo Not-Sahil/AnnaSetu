@@ -24,7 +24,7 @@ export function DonorHistoryPage() {
   return (
     <DashboardLayout
       title="Donation History"
-      subtitle="Immutable audit trail of completed, collected, and cancelled donations."
+      subtitle="Audit trail of completed, collected, and cancelled donations."
     >
       {loading ? (
         <LoadingSkeleton rows={3} />
@@ -34,31 +34,41 @@ export function DonorHistoryPage() {
           description="Approved and completed donations will be permanently recorded here."
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-emerald-900/10 bg-white shadow-card">
+        <div className="overflow-x-auto rounded-lg border border-[#DFE5DE] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-100 bg-[#FAFAF5] text-[#64748B]">
+            <thead className="border-b border-[#DFE5DE] bg-[#F7F7F2] text-[11px] font-medium uppercase tracking-wider text-[#647067]">
               <tr>
-                <th className="px-4 py-3 font-bold">Reference</th>
-                <th className="px-4 py-3 font-bold">Listing</th>
-                <th className="px-4 py-3 font-bold">Collector</th>
-                <th className="px-4 py-3 font-bold">Status</th>
-                <th className="px-4 py-3 font-bold">Verified Weight</th>
-                <th className="px-4 py-3 font-bold">Meals Served</th>
-                <th className="px-4 py-3 font-bold">Date</th>
+                <th className="px-4 py-3">Reference</th>
+                <th className="px-4 py-3">Listing</th>
+                <th className="px-4 py-3">Collector</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Verified Weight</th>
+                <th className="px-4 py-3 text-right">Meals Served</th>
+                <th className="px-4 py-3">Date</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#DFE5DE] tabular-nums">
               {collections.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-bold text-[#14532D]">{c.collection_reference}</td>
-                  <td className="px-4 py-3 font-medium">{c.listing?.title || 'Surplus Donation'}</td>
-                  <td className="px-4 py-3">{c.collector_profile?.organisation_name || 'Collector'}</td>
-                  <td className="px-4 py-3 capitalize font-semibold">{c.status.replace('_', ' ')}</td>
-                  <td className="px-4 py-3">
+                <tr key={c.id} className="hover:bg-[#F7F7F2]/60">
+                  <td className="px-4 py-3 font-mono font-medium text-[#214E36]">
+                    {c.collection_reference}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-[#202822]">
+                    {c.listing?.title || 'Surplus Donation'}
+                  </td>
+                  <td className="px-4 py-3 text-[#647067]">
+                    {c.collector_profile?.organisation_name || 'Collector'}
+                  </td>
+                  <td className="px-4 py-3 capitalize font-medium text-[#202822]">
+                    {c.status.replace('_', ' ')}
+                  </td>
+                  <td className="px-4 py-3 text-right text-[#202822]">
                     {c.actual_redistributed_weight_kg ?? c.actual_collected_weight_kg ?? '—'} kg
                   </td>
-                  <td className="px-4 py-3">{c.actual_meals_served ?? '—'}</td>
-                  <td className="px-4 py-3 text-[#64748B]">{formatLocalDateTime(c.created_at)}</td>
+                  <td className="px-4 py-3 text-right text-[#202822]">
+                    {c.actual_meals_served ?? '—'}
+                  </td>
+                  <td className="px-4 py-3 text-[#647067]">{formatLocalDateTime(c.created_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -112,13 +122,13 @@ export function DonorProfilePage() {
   return (
     <DashboardLayout
       title="Donor Organisation Profile"
-      subtitle="Manage your business contact and default pickup location."
+      subtitle="Manage your business contact details and default pickup location."
     >
-      <div className="mx-auto max-w-2xl rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
-        <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+      <div className="mx-auto max-w-2xl rounded-lg border border-[#DFE5DE] bg-white p-6">
+        <div className="mb-5 flex items-center justify-between border-b border-[#DFE5DE] pb-4">
           <div>
-            <p className="text-sm font-bold text-[#1F2937]">{profile?.organisation_name}</p>
-            <p className="text-xs text-[#64748B]">{profile?.organisation_type}</p>
+            <p className="text-sm font-semibold text-[#202822]">{profile?.organisation_name}</p>
+            <p className="text-xs text-[#647067]">{profile?.organisation_type}</p>
           </div>
           {profile && <VerificationBadge status={profile.verification_status} />}
         </div>
@@ -126,53 +136,49 @@ export function DonorProfilePage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold">Contact Name</label>
+              <label className="block text-xs font-medium text-[#202822]">Contact Name</label>
               <input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Organisation Name</label>
+              <label className="block text-xs font-medium text-[#202822]">Organisation Name</label>
               <input
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Phone Number</label>
+              <label className="block text-xs font-medium text-[#202822]">Phone Number</label>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">City</label>
+              <label className="block text-xs font-medium text-[#202822]">City</label>
               <input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold">Address</label>
+            <label className="block text-xs font-medium text-[#202822]">Address</label>
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="input-field mt-1.5"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-[#166534] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
-          >
+          <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </form>
@@ -180,4 +186,3 @@ export function DonorProfilePage() {
     </DashboardLayout>
   );
 }
-

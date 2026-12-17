@@ -77,16 +77,19 @@ export function DonorRequestsPage() {
   return (
     <DashboardLayout
       title="Incoming Collection Requests"
-      subtitle="Inspect NGO profiles and approve one collector atomically per listing."
+      subtitle="Review NGO requests and approve one collector atomically per listing."
     >
       {lastApproval && (
-        <div className="mb-6 rounded-2xl border border-[#22C55E] bg-[#DCFCE7] p-4 text-sm text-[#14532D]">
-          <div className="flex items-center gap-2 font-extrabold">
-            <KeyRound className="h-4 w-4" /> Reservation Locked — Reference {lastApproval.ref}
+        <div className="mb-5 rounded-lg border border-[#214E36]/30 bg-[#E8EEE5] p-4 text-sm text-[#202822]">
+          <div className="flex items-center gap-2 font-semibold text-[#214E36]">
+            <KeyRound className="h-4 w-4" />
+            Reservation locked — Reference <span className="tabular-nums">{lastApproval.ref}</span>
           </div>
-          <p className="mt-1 text-xs">
-            Share this one-time pickup code with the collector upon arrival:{' '}
-            <strong className="text-sm">{lastApproval.code}</strong>
+          <p className="mt-1 text-xs text-[#647067]">
+            One-time pickup verification code:{' '}
+            <strong className="font-mono text-sm font-semibold tabular-nums text-[#202822]">
+              {lastApproval.code}
+            </strong>
           </p>
         </div>
       )}
@@ -99,56 +102,60 @@ export function DonorRequestsPage() {
           description="Requests from NGOs and shelters for your surplus food listings will appear here."
         />
       ) : (
-        <div className="space-y-4">
-          {requests.map((req) => {
-            const linkedCol = collections.find((c) => c.request_id === req.id);
-            return (
-              <div
-                key={req.id}
-                className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-[#1F2937]">
+        <div className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+          <div className="divide-y divide-[#DFE5DE]">
+            {requests.map((req) => {
+              const linkedCol = collections.find((c) => c.request_id === req.id);
+              return (
+                <div
+                  key={req.id}
+                  className="flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-sm font-semibold text-[#202822]">
                         {req.collector_profile?.organisation_name || 'Collector Organisation'}
                       </h3>
                       <RequestStatusBadge status={req.status} />
                     </div>
-                    <p className="text-xs text-[#64748B]">
-                      Listing: <strong>{req.listing?.title}</strong> • Requested Pickup:{' '}
-                      {formatLocalDateTime(req.requested_pickup_at)}
+                    <p className="text-xs text-[#647067] tabular-nums">
+                      Listing: <span className="font-medium text-[#202822]">{req.listing?.title}</span>
+                      {' · '}Requested pickup: {formatLocalDateTime(req.requested_pickup_at)}
                     </p>
                     {req.collector_profile?.preferences && (
-                      <p className="text-xs text-[#64748B]">
-                        Capacity: {req.collector_profile.preferences.maximum_collection_capacity}{' '}
-                        {req.collector_profile.preferences.capacity_unit} • Cold Chain:{' '}
+                      <p className="text-xs text-[#647067] tabular-nums">
+                        Max capacity: {req.collector_profile.preferences.maximum_collection_capacity}{' '}
+                        {req.collector_profile.preferences.capacity_unit} · Cold chain:{' '}
                         {req.collector_profile.preferences.refrigeration_available ? 'Yes' : 'No'}
                       </p>
                     )}
-                    <p className="text-xs text-[#1F2937]">
+                    <p className="text-xs text-[#202822] tabular-nums">
                       Contact: {req.contact_person} ({req.contact_number})
                     </p>
-                    {req.message && <p className="text-xs italic text-[#64748B]">&ldquo;{req.message}&rdquo;</p>}
+                    {req.message && (
+                      <p className="border-l-2 border-[#DFE5DE] pl-2.5 text-xs text-[#647067]">
+                        &ldquo;{req.message}&rdquo;
+                      </p>
+                    )}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {req.status === 'pending' && req.listing?.status === 'available' && (
                       <>
                         <button
                           type="button"
                           onClick={() => handleApprove(req.id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
+                          className="btn-primary text-xs"
                         >
-                          <CheckCircle2 className="h-4 w-4" />
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                           Approve Request
                         </button>
                         <button
                           type="button"
                           onClick={() => handleReject(req.id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3.5 py-2 text-xs font-bold text-[#DC2626] hover:bg-red-50"
+                          className="btn-destructive text-xs"
                         >
-                          <XCircle className="h-4 w-4" />
+                          <XCircle className="h-3.5 w-3.5" />
                           Reject
                         </button>
                       </>
@@ -157,19 +164,18 @@ export function DonorRequestsPage() {
                       <button
                         type="button"
                         onClick={() => handleConfirmHandover(linkedCol)}
-                        className="rounded-xl bg-[#22C55E] px-4 py-2 text-xs font-bold text-[#14532D] hover:bg-[#166534] hover:text-white"
+                        className="btn-secondary border-[#214E36]/30 bg-[#E8EEE5] text-xs text-[#214E36] hover:bg-[#DFE7DC] tabular-nums"
                       >
                         Confirm Pickup Handover ({linkedCol.collection_reference})
                       </button>
                     )}
                   </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </DashboardLayout>
   );
 }
-

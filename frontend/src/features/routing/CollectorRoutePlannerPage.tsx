@@ -16,7 +16,7 @@ import { haversineKm } from '@/utils/matching';
 function numberedIcon(n: number) {
   return L.divIcon({
     className: 'route-stop-pin',
-    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#166534;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${n}</div>`,
+    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#214E36;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.22);">${n}</div>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
   });
@@ -159,20 +159,25 @@ export function CollectorRoutePlannerPage() {
     >
       <div className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-4 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-4">
-            <h2 className="text-base font-bold text-[#1F2937]">Select Pickup Stops</h2>
+          <div className="space-y-4 rounded-lg border border-[#DFE5DE] bg-white p-5 lg:col-span-4">
+            <h2 className="text-sm font-semibold text-[#202822]">Select Pickup Stops</h2>
             <div>
-              <label className="block text-xs font-bold">Vehicle Capacity (kg/units)</label>
+              <label className="block text-xs font-medium text-[#202822]">
+                Vehicle Capacity (kg/units)
+              </label>
               <input
                 type="number"
                 value={vehicleCap}
                 onChange={(e) => setVehicleCap(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
-            <div className="max-h-60 space-y-2 overflow-y-auto">
+            <div className="max-h-60 divide-y divide-[#DFE5DE] overflow-y-auto rounded-md border border-[#DFE5DE]">
               {listings.map((l) => (
-                <label key={l.id} className="flex items-start gap-2 rounded-xl border p-2.5 text-xs cursor-pointer">
+                <label
+                  key={l.id}
+                  className="flex cursor-pointer items-start gap-2.5 p-2.5 text-xs hover:bg-[#F7F7F2]"
+                >
                   <input
                     type="checkbox"
                     checked={selectedIds.includes(l.id)}
@@ -181,11 +186,13 @@ export function CollectorRoutePlannerPage() {
                         e.target.checked ? [...prev, l.id] : prev.filter((x) => x !== l.id)
                       )
                     }
-                    className="mt-0.5 accent-[#166534]"
+                    className="mt-0.5 accent-[#214E36]"
                   />
                   <div>
-                    <p className="font-bold text-[#1F2937]">{l.title}</p>
-                    <p className="text-[#64748B]">{l.quantity} {l.unit} • {l.city}</p>
+                    <p className="font-medium text-[#202822]">{l.title}</p>
+                    <p className="tabular-nums text-[#647067]">
+                      {l.quantity} {l.unit} · {l.city}
+                    </p>
                   </div>
                 </label>
               ))}
@@ -193,13 +200,13 @@ export function CollectorRoutePlannerPage() {
             <button
               type="button"
               onClick={handleOptimise}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#166534] py-2.5 text-xs font-bold text-white"
+              className="btn-primary w-full text-xs"
             >
-              <Route className="h-4 w-4" /> Optimise Pickup Route
+              <Route className="h-3.5 w-3.5" /> Optimise Pickup Route
             </button>
           </div>
 
-          <div className="lg:col-span-8 space-y-4">
+          <div className="space-y-4 lg:col-span-8">
             {plan && (
               <div className="grid gap-3 sm:grid-cols-4">
                 <StatCard label="Route Distance" value={`${plan.total_distance_km} km`} subtext={plan.solver_used} icon={Route} />
@@ -209,11 +216,11 @@ export function CollectorRoutePlannerPage() {
               </div>
             )}
 
-            <div className="h-96 overflow-hidden rounded-2xl border border-emerald-900/15 bg-white shadow-card">
+            <div className="h-96 overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
               <MapContainer center={[depotLat, depotLng]} zoom={12} style={{ height: '100%', width: '100%' }}>
                 <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 {plan && plan.polyline_coordinates.length > 1 && (
-                  <Polyline positions={plan.polyline_coordinates} pathOptions={{ color: '#166534', weight: 4 }} />
+                  <Polyline positions={plan.polyline_coordinates} pathOptions={{ color: '#214E36', weight: 4 }} />
                 )}
                 {plan?.assigned_stops.map((s) => (
                   <Marker key={s.listing_id} position={[s.latitude, s.longitude]} icon={numberedIcon(s.stop_order)}>

@@ -2,19 +2,19 @@ import type { ListingStatus, RequestStatus, VerificationStatus } from '@/types/d
 import { STATUS_LABELS } from '@/utils/urgency';
 
 const LISTING_STYLE: Record<ListingStatus, string> = {
-  draft: 'bg-slate-100 text-slate-700 border-slate-200',
-  available: 'bg-[#DCFCE7] text-[#14532D] border-[#22C55E]/30',
-  reserved: 'bg-amber-50 text-amber-800 border-amber-200',
-  collected: 'bg-sky-50 text-sky-800 border-sky-200',
-  completed: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-  expired: 'bg-red-50 text-[#DC2626] border-red-200',
-  cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
+  draft: 'bg-[#F7F7F2] text-[#647067] border-[#DFE5DE]',
+  available: 'bg-[#E8EEE5] text-[#214E36] border-[#C8D7C4]',
+  reserved: 'bg-[#FEF3C7] text-[#B45309] border-[#F3D79A]',
+  collected: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]',
+  completed: 'bg-[#E8EEE5] text-[#183B28] border-[#B6CCB0]',
+  expired: 'bg-[#FEE4E2] text-[#B42318] border-[#F5C6C2]',
+  cancelled: 'bg-[#F7F7F2] text-[#647067] border-[#DFE5DE]',
 };
 
 export function StatusBadge({ status }: { status: ListingStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LISTING_STYLE[status]}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${LISTING_STYLE[status]}`}
     >
       {STATUS_LABELS[status]}
     </span>
@@ -22,17 +22,17 @@ export function StatusBadge({ status }: { status: ListingStatus }) {
 }
 
 const REQ_STYLE: Record<RequestStatus, string> = {
-  pending: 'bg-amber-50 text-amber-800 border-amber-200',
-  accepted: 'bg-[#DCFCE7] text-[#14532D] border-[#22C55E]/30',
-  rejected: 'bg-red-50 text-[#DC2626] border-red-200',
-  cancelled: 'bg-slate-100 text-slate-600 border-slate-200',
-  expired: 'bg-red-50 text-[#DC2626] border-red-200',
+  pending: 'bg-[#FEF3C7] text-[#B45309] border-[#F3D79A]',
+  accepted: 'bg-[#E8EEE5] text-[#214E36] border-[#C8D7C4]',
+  rejected: 'bg-[#FEE4E2] text-[#B42318] border-[#F5C6C2]',
+  cancelled: 'bg-[#F7F7F2] text-[#647067] border-[#DFE5DE]',
+  expired: 'bg-[#FEE4E2] text-[#B42318] border-[#F5C6C2]',
 };
 
 export function RequestStatusBadge({ status }: { status: RequestStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${REQ_STYLE[status]}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium capitalize ${REQ_STYLE[status]}`}
     >
       {status}
     </span>
@@ -40,18 +40,17 @@ export function RequestStatusBadge({ status }: { status: RequestStatus }) {
 }
 
 const VERIFICATION_STYLE: Record<VerificationStatus, { cls: string; label: string }> = {
-  verified: { cls: 'bg-[#DCFCE7] text-[#14532D] border-[#22C55E]/30', label: 'Verified Partner' },
-  pending_review: { cls: 'bg-amber-50 text-amber-800 border-amber-200', label: 'Pending Review' },
-  unverified: { cls: 'bg-slate-100 text-slate-700 border-slate-200', label: 'Unverified' },
-  rejected: { cls: 'bg-red-50 text-[#DC2626] border-red-200', label: 'Verification Declined' },
+  verified: { cls: 'bg-[#E8EEE5] text-[#214E36] border-[#C8D7C4]', label: 'Verified partner' },
+  pending_review: { cls: 'bg-[#FEF3C7] text-[#B45309] border-[#F3D79A]', label: 'Pending review' },
+  unverified: { cls: 'bg-[#F7F7F2] text-[#647067] border-[#DFE5DE]', label: 'Unverified' },
+  rejected: { cls: 'bg-[#FEE4E2] text-[#B42318] border-[#F5C6C2]', label: 'Declined' },
 };
 
 export function VerificationBadge({ status }: { status: VerificationStatus }) {
   const cfg = VERIFICATION_STYLE[status] || VERIFICATION_STYLE.unverified;
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cfg.cls}`}>
+    <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${cfg.cls}`}>
       {cfg.label}
     </span>
   );
 }
-

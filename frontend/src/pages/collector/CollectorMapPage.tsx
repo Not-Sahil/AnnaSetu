@@ -43,33 +43,33 @@ export function CollectorMapPage() {
   return (
     <DashboardLayout
       title="Interactive Food Rescue Map"
-      subtitle="Colour-coded urgency pins across Mumbai & Navi Mumbai. Approximate straight-line distances shown."
+      subtitle="Colour-coded urgency pins across nearby areas. Approximate straight-line distances shown."
       actions={
         <button
           type="button"
           onClick={handleLocateMe}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#166534]/25 bg-[#DCFCE7] px-3.5 py-2 text-xs font-bold text-[#14532D]"
+          className="btn-secondary text-xs"
         >
-          <LocateFixed className="h-4 w-4" />
+          <LocateFixed className="h-3.5 w-3.5 text-[#214E36]" />
           Recenter on Me
         </button>
       }
     >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DFE5DE] bg-white p-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#647067]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter location or food..."
-              className="rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm"
+              className="input-field w-56 pl-9"
             />
           </div>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value as FoodCategory | 'all')}
-            className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            className="input-field w-auto"
           >
             <option value="all">All Categories</option>
             {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((c) => (
@@ -81,7 +81,7 @@ export function CollectorMapPage() {
           <select
             value={maxKm}
             onChange={(e) => setMaxKm(Number(e.target.value))}
-            className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            className="input-field w-auto"
           >
             <option value={5}>Within 5 km</option>
             <option value={15}>Within 15 km</option>
@@ -90,60 +90,68 @@ export function CollectorMapPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-semibold">
+        <div className="flex items-center gap-4 text-xs font-medium text-[#647067]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#22C55E]" /> Available
+            <span className="h-2.5 w-2.5 rounded-full bg-[#214E36]" /> Available
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#F59E0B]" /> Priority
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B45309]" /> Priority
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-full bg-[#DC2626]" /> Urgent
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B42318]" /> Urgent
           </span>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+      <div className="grid gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-8 overflow-hidden rounded-lg border border-[#DFE5DE]">
           <FoodRescueMap listings={filtered} userCenter={center} heightClass="h-[520px]" />
         </div>
-        <div className="lg:col-span-4 space-y-3 max-h-[520px] overflow-y-auto pr-1">
-          {filtered.map((item) => {
-            const match = matchesByListingId[item.id];
-            return (
-              <div
-                key={item.id}
-                className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-bold text-[#1F2937]">{item.title}</p>
-                  <UrgencyBadge safeConsumeBy={item.safe_consume_by} />
+        <div className="lg:col-span-4 overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+          <div className="border-b border-[#DFE5DE] bg-[#F7F7F2] px-4 py-2.5 text-xs font-medium text-[#647067] tabular-nums">
+            Showing {filtered.length} active {filtered.length === 1 ? 'listing' : 'listings'}
+          </div>
+          <div className="max-h-[476px] divide-y divide-[#DFE5DE] overflow-y-auto">
+            {filtered.map((item) => {
+              const match = matchesByListingId[item.id];
+              return (
+                <div key={item.id} className="p-4 hover:bg-[#F7F7F2]/50">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold text-[#202822]">{item.title}</p>
+                    <UrgencyBadge safeConsumeBy={item.safe_consume_by} />
+                  </div>
+                  <p className="mt-1 text-xs text-[#647067] tabular-nums">
+                    {item.city} · {item.quantity} {item.unit}
+                    {match?.approximate_distance_km != null
+                      ? ` · ~${match.approximate_distance_km} km`
+                      : ''}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setCenter([item.latitude, item.longitude])}
+                      className="text-xs font-medium text-[#214E36] hover:underline"
+                    >
+                      Center on map
+                    </button>
+                    <Link
+                      to={`/collector/food/${item.id}`}
+                      className="rounded-md bg-[#214E36] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#183B28]"
+                    >
+                      View Details
+                    </Link>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  {item.city} • {item.quantity} {item.unit}
-                  {match?.approximate_distance_km != null ? ` • ~${match.approximate_distance_km} km` : ''}
-                </p>
-                <div className="mt-3 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setCenter([item.latitude, item.longitude])}
-                    className="text-xs font-semibold text-[#166534] hover:underline"
-                  >
-                    Center on map
-                  </button>
-                  <Link
-                    to={`/collector/food/${item.id}`}
-                    className="rounded-lg bg-[#166534] px-3 py-1.5 text-xs font-bold text-white"
-                  >
-                    View Details
-                  </Link>
-                </div>
+              );
+            })}
+            {filtered.length === 0 && (
+              <div className="p-6 text-center text-xs text-[#647067]">
+                No surplus listings match your current filters.
               </div>
-            );
-          })}
+            )}
+          </div>
         </div>
       </div>
     </DashboardLayout>
   );
 }
-

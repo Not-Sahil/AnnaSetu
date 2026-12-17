@@ -150,10 +150,10 @@ export function DonorForecastPage() {
       subtitle="Anticipate surplus before it becomes waste using chronological ML forecasting."
     >
       <div className="space-y-6">
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
+        <div className="flex items-start gap-2.5 rounded-lg border border-[#F3D79A] bg-[#FEF3C7]/60 p-4 text-xs text-[#92400E]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
           <span>
-            <strong>Important (Synthetic Training Data):</strong> Forecasts are generated from synthetic
+            <strong className="font-semibold">Important (Synthetic Training Data):</strong> Forecasts are generated from synthetic
             demonstration records and do <strong>not</strong> publish confirmed food listings. Donors
             must verify actual prepared surplus and food safety declarations before publishing a
             live donation. {modelMeta?.disclaimer}
@@ -172,11 +172,11 @@ export function DonorForecastPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <form onSubmit={runForecast} className="lg:col-span-4 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-4">
-            <h2 className="text-base font-bold text-[#1F2937]">Forecasting Inputs</h2>
+          <form onSubmit={runForecast} className="space-y-4 rounded-lg border border-[#DFE5DE] bg-white p-5 lg:col-span-4">
+            <h2 className="text-sm font-semibold text-[#202822]">Forecasting Inputs</h2>
             <div>
-              <label className="block text-xs font-bold">Organisation Type</label>
-              <select value={orgType} onChange={(e) => setOrgType(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <label className="block text-xs font-medium text-[#202822]">Organisation Type</label>
+              <select value={orgType} onChange={(e) => setOrgType(e.target.value)} className="input-field mt-1.5">
                 <option value="Restaurant">Restaurant</option>
                 <option value="Hotel">Hotel</option>
                 <option value="Bakery">Bakery</option>
@@ -186,16 +186,16 @@ export function DonorForecastPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold">Planned Meals Prepared</label>
-              <input type="number" value={mealsPrepared} onChange={(e) => setMealsPrepared(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              <label className="block text-xs font-medium text-[#202822]">Planned Meals Prepared</label>
+              <input type="number" value={mealsPrepared} onChange={(e) => setMealsPrepared(Number(e.target.value))} className="input-field mt-1.5 tabular-nums" />
             </div>
             <div>
-              <label className="block text-xs font-bold">Expected Demand</label>
-              <input type="number" value={expectedDemand} onChange={(e) => setExpectedDemand(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              <label className="block text-xs font-medium text-[#202822]">Expected Demand</label>
+              <input type="number" value={expectedDemand} onChange={(e) => setExpectedDemand(Number(e.target.value))} className="input-field mt-1.5 tabular-nums" />
             </div>
             <div>
-              <label className="block text-xs font-bold">Planned Event Type</label>
-              <select value={eventType} onChange={(e) => setEventType(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <label className="block text-xs font-medium text-[#202822]">Planned Event Type</label>
+              <select value={eventType} onChange={(e) => setEventType(e.target.value)} className="input-field mt-1.5">
                 <option value="none">Regular Service</option>
                 <option value="corporate">Corporate</option>
                 <option value="conference">Conference</option>
@@ -203,21 +203,21 @@ export function DonorForecastPage() {
                 <option value="wedding">Wedding</option>
               </select>
             </div>
-            <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#166534] py-2.5 text-xs font-bold text-white">
+            <button type="submit" disabled={loading} className="btn-primary w-full text-xs">
               {loading ? 'Forecasting...' : 'Run 7-Day Surplus Forecast'}
             </button>
 
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-[#FAFAF5] px-3 py-2.5 text-xs font-bold text-[#166534]">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#DFE5DE] bg-[#F7F7F2] px-3 py-2 text-xs font-medium text-[#214E36] hover:bg-[#E8EEE5]/50">
               <FileSpreadsheet className="h-4 w-4" />
               Import Historical Operations CSV
               <input type="file" accept=".csv" className="hidden" onChange={handleCsvUpload} />
             </label>
           </form>
 
-          <div className="lg:col-span-8 space-y-5">
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-[#1F2937]">7-Day Surplus Prediction &amp; Uncertainty Band</h2>
+          <div className="space-y-5 lg:col-span-8">
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-[#202822]">7-Day Surplus Prediction &amp; Uncertainty Band</h2>
                 <button
                   type="button"
                   onClick={() => {
@@ -226,39 +226,39 @@ export function DonorForecastPage() {
                     );
                     toast.success('Tentative rescue plan created (not published).');
                   }}
-                  className="rounded-xl border border-[#166534]/30 px-3 py-1.5 text-xs font-bold text-[#166534]"
+                  className="btn-secondary text-xs text-[#214E36]"
                 >
                   Create Tentative Rescue Plan
                 </button>
               </div>
               {tentativePlanMsg && (
-                <p className="mt-2 rounded-xl bg-[#DCFCE7]/50 px-3 py-2 text-xs font-semibold text-[#14532D]">
+                <p className="mt-2 rounded-md border border-[#214E36]/20 bg-[#E8EEE5] px-3 py-2 text-xs font-medium text-[#214E36]">
                   {tentativePlanMsg}
                 </p>
               )}
               <div className="mt-4 h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={predictions}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="day_name" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DFE5DE" vertical={false} />
+                    <XAxis dataKey="day_name" tick={{ fontSize: 11, fill: '#647067' }} axisLine={{ stroke: '#DFE5DE' }} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#647067' }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Area type="monotone" dataKey="upper_bound" stroke="#22C55E" fill="#DCFCE7" name="Upper Bound" />
-                    <Area type="monotone" dataKey="predicted_surplus_portions" stroke="#166534" fill="#166534" fillOpacity={0.2} name="Predicted Portions" />
+                    <Area type="monotone" dataKey="upper_bound" stroke="#6B9078" fill="#E8EEE5" name="Upper Bound" />
+                    <Area type="monotone" dataKey="predicted_surplus_portions" stroke="#214E36" fill="#214E36" fillOpacity={0.18} name="Predicted Portions" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-[#1F2937]">
-                <Lightbulb className="h-4 w-4 text-[#F59E0B]" /> Waste Prevention Advisory Insights
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#202822]">
+                <Lightbulb className="h-4 w-4 text-[#B45309]" /> Waste Prevention Advisory Insights
               </h3>
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-3 divide-y divide-[#DFE5DE] rounded-md border border-[#DFE5DE]">
                 {recommendations.map((rec) => (
-                  <div key={rec.pattern} className="rounded-xl bg-[#FAFAF5] p-3 text-xs">
-                    <p className="font-bold text-[#1F2937]">{rec.pattern}</p>
-                    <p className="mt-0.5 text-[#64748B]">{rec.recommendation}</p>
+                  <div key={rec.pattern} className="p-3 text-xs">
+                    <p className="font-semibold text-[#202822]">{rec.pattern}</p>
+                    <p className="mt-0.5 text-[#647067]">{rec.recommendation}</p>
                   </div>
                 ))}
               </div>

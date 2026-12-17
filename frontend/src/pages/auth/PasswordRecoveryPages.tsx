@@ -25,37 +25,44 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAF5] px-4">
-      <div className="w-full max-w-md rounded-3xl border border-emerald-900/10 bg-white p-8 shadow-elevated">
-        <Link to="/"><AnnaSetuLogo /></Link>
-        <h1 className="mt-6 text-xl font-extrabold text-[#1F2937]">Reset your password</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F7F2] px-4">
+      <div className="w-full max-w-md rounded-lg border border-[#DFE5DE] bg-white p-7">
+        <Link to="/">
+          <AnnaSetuLogo />
+        </Link>
+        <h1 className="mt-6 text-xl font-semibold text-[#202822]">Reset your password</h1>
+        <p className="mt-1 text-sm text-[#647067]">
           Enter your registered email address to receive a recovery link.
         </p>
         {sent ? (
-          <div className="mt-6 rounded-2xl border border-[#22C55E]/30 bg-[#DCFCE7]/50 p-4 text-sm text-[#14532D]">
+          <div className="mt-6 rounded-lg border border-[#214E36]/25 bg-[#E8EEE5] p-4 text-sm text-[#202822]">
             Recovery instructions sent to <strong>{email}</strong>.
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@organisation.org"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
-            />
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-[#166534] py-3 text-sm font-bold text-white hover:bg-[#14532D]"
-            >
+            <div>
+              <label htmlFor="reset-email" className="block text-xs font-medium text-[#202822]">
+                Email Address
+              </label>
+              <input
+                id="reset-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@organisation.org"
+                className="input-field mt-1.5"
+              />
+            </div>
+            <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 text-sm">
               {loading ? 'Sending...' : 'Send Recovery Link'}
             </button>
           </form>
         )}
-        <Link to="/login" className="mt-5 block text-center text-xs font-bold text-[#166534] hover:underline">
+        <Link
+          to="/login"
+          className="mt-5 block text-center text-xs font-medium text-[#214E36] hover:underline"
+        >
           Back to Login
         </Link>
       </div>
@@ -93,32 +100,42 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAF5] px-4">
-      <div className="w-full max-w-md rounded-3xl border border-emerald-900/10 bg-white p-8 shadow-elevated">
-        <Link to="/"><AnnaSetuLogo /></Link>
-        <h1 className="mt-6 text-xl font-extrabold text-[#1F2937]">Set New Password</h1>
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F7F2] px-4">
+      <div className="w-full max-w-md rounded-lg border border-[#DFE5DE] bg-white p-7">
+        <Link to="/">
+          <AnnaSetuLogo />
+        </Link>
+        <h1 className="mt-6 text-xl font-semibold text-[#202822]">Set New Password</h1>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="New password"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
-          />
-          <input
-            type="password"
-            required
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            placeholder="Confirm new password"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-[#166534] py-3 text-sm font-bold text-white hover:bg-[#14532D]"
-          >
+          <div>
+            <label htmlFor="new-pw" className="block text-xs font-medium text-[#202822]">
+              New Password
+            </label>
+            <input
+              id="new-pw"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="New password"
+              className="input-field mt-1.5"
+            />
+          </div>
+          <div>
+            <label htmlFor="confirm-pw" className="block text-xs font-medium text-[#202822]">
+              Confirm New Password
+            </label>
+            <input
+              id="confirm-pw"
+              type="password"
+              required
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder="Confirm new password"
+              className="input-field mt-1.5"
+            />
+          </div>
+          <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 text-sm">
             {loading ? 'Updating...' : 'Update Password'}
           </button>
         </form>
@@ -126,4 +143,3 @@ export function ResetPasswordPage() {
     </div>
   );
 }
-

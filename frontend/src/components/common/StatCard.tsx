@@ -14,30 +14,29 @@ export function StatCard({
   accent?: 'green' | 'amber' | 'red' | 'slate';
 }) {
   const accentMap = {
-    green: 'bg-[#DCFCE7] text-[#166534]',
-    amber: 'bg-amber-100 text-amber-700',
-    red: 'bg-red-100 text-[#DC2626]',
-    slate: 'bg-slate-100 text-slate-700',
+    green: 'bg-[#E8EEE5] text-[#214E36]',
+    amber: 'bg-[#FEF3C7] text-[#B45309]',
+    red: 'bg-[#FEE4E2] text-[#B42318]',
+    slate: 'bg-[#F7F7F2] text-[#647067]',
   };
 
   return (
-    <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card transition-shadow hover:shadow-elevated">
+    <div className="rounded-lg border border-[#DFE5DE] bg-white p-4 shadow-card">
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">{label}</p>
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[#647067]">{label}</p>
           <p
             data-testid={`stat-value-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-            className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937]"
+            className="mt-1.5 text-[26px] font-semibold leading-tight tracking-tight text-[#202822] tabular-nums"
           >
             {value}
           </p>
-          {subtext && <p className="mt-1 text-xs text-[#64748B]">{subtext}</p>}
+          {subtext && <p className="mt-1 text-xs text-[#647067]">{subtext}</p>}
         </div>
-        <div className={`rounded-xl p-2.5 ${accentMap[accent]}`}>
-          <Icon className="h-5 w-5" />
+        <div className={`shrink-0 rounded-md p-2 ${accentMap[accent]}`}>
+          <Icon className="h-4 w-4" />
         </div>
       </div>
     </div>
   );
 }
-

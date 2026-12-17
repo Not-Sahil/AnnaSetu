@@ -40,7 +40,7 @@ export function FoodPassportPage() {
       : `/passport/${reference || ''}`;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5]">
+    <div className="min-h-screen bg-[#F7F7F2]">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 py-10">
         {loading ? (
@@ -51,48 +51,52 @@ export function FoodPassportPage() {
             message={`No public traceability record exists for reference "${reference}".`}
           />
         ) : (
-          <div className="space-y-6 rounded-3xl border border-emerald-900/10 bg-white p-6 sm:p-8 shadow-elevated">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-6">
+          <div className="space-y-6 rounded-lg border border-[#DFE5DE] bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DFE5DE] pb-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#14532D]">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E8EEE5] px-2.5 py-1 text-xs font-medium text-[#214E36]">
                   <ShieldCheck className="h-3.5 w-3.5" /> Digital Food Passport ({passport.mode.toUpperCase()})
                 </span>
-                <h1 className="mt-3 text-2xl font-extrabold text-[#1F2937]">{passport.food_title}</h1>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  Reference: <strong>{passport.collection_reference}</strong> • Status:{' '}
-                  <strong className="uppercase text-[#166534]">{passport.status}</strong>
+                <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#202822]">
+                  {passport.food_title}
+                </h1>
+                <p className="mt-1 text-xs tabular-nums text-[#647067]">
+                  Reference: <strong className="font-mono text-[#202822]">{passport.collection_reference}</strong> · Status:{' '}
+                  <strong className="uppercase text-[#214E36]">{passport.status}</strong>
                 </p>
               </div>
 
-              <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-[#FAFAF5] p-3">
+              <div className="flex flex-col items-center rounded-lg border border-[#DFE5DE] bg-[#F7F7F2] p-3">
                 <QRCodeSVG value={publicUrl} size={96} level="M" />
-                <span className="mt-1.5 text-[10px] font-bold text-[#64748B]">Public Traceability QR</span>
+                <span className="mt-1.5 text-[10px] font-medium text-[#647067]">
+                  Public Traceability QR
+                </span>
               </div>
             </div>
 
-            <div className="grid gap-3 rounded-2xl bg-[#FAFAF5] p-4 text-xs sm:grid-cols-2">
-              <div><strong>Donor:</strong> {passport.donor_organisation}</div>
-              <div><strong>Collector:</strong> {passport.collector_organisation}</div>
-              <div><strong>Category / Diet:</strong> {CATEGORY_LABELS[passport.category]} • {DIETARY_LABELS[passport.dietary_type]}</div>
-              <div><strong>Allocated / Original:</strong> {passport.allocated_quantity} / {passport.original_quantity} {passport.unit}</div>
-              <div><strong>Prepared:</strong> {formatLocalDateTime(passport.prepared_at)}</div>
-              <div><strong>Safe Consume By:</strong> {formatLocalDateTime(passport.safe_consume_by)}</div>
-              <div><strong>Storage:</strong> {passport.storage_conditions}</div>
-              <div><strong>Allergens:</strong> {passport.allergens || 'None specified'}</div>
-              <div><strong>Verified Weight:</strong> {passport.verified_weight_kg ?? '—'} kg</div>
-              <div><strong>Actual Meals Served:</strong> {passport.actual_meals_served ?? '—'}</div>
+            <div className="grid gap-3 rounded-md border border-[#DFE5DE] bg-[#F7F7F2] p-4 text-xs tabular-nums sm:grid-cols-2">
+              <div><strong className="font-medium text-[#202822]">Donor:</strong> {passport.donor_organisation}</div>
+              <div><strong className="font-medium text-[#202822]">Collector:</strong> {passport.collector_organisation}</div>
+              <div><strong className="font-medium text-[#202822]">Category / Diet:</strong> {CATEGORY_LABELS[passport.category]} · {DIETARY_LABELS[passport.dietary_type]}</div>
+              <div><strong className="font-medium text-[#202822]">Allocated / Original:</strong> {passport.allocated_quantity} / {passport.original_quantity} {passport.unit}</div>
+              <div><strong className="font-medium text-[#202822]">Prepared:</strong> {formatLocalDateTime(passport.prepared_at)}</div>
+              <div><strong className="font-medium text-[#202822]">Safe Consume By:</strong> {formatLocalDateTime(passport.safe_consume_by)}</div>
+              <div><strong className="font-medium text-[#202822]">Storage:</strong> {passport.storage_conditions}</div>
+              <div><strong className="font-medium text-[#202822]">Allergens:</strong> {passport.allergens || 'None specified'}</div>
+              <div><strong className="font-medium text-[#202822]">Verified Weight:</strong> {passport.verified_weight_kg ?? '—'} kg</div>
+              <div><strong className="font-medium text-[#202822]">Actual Meals Served:</strong> {passport.actual_meals_served ?? '—'}</div>
             </div>
 
             <div>
-              <h2 className="text-base font-bold text-[#1F2937]">Traceability Event Ledger</h2>
-              <ol className="mt-3 space-y-2.5">
+              <h2 className="text-sm font-semibold text-[#202822]">Traceability Event Ledger</h2>
+              <ol className="mt-3 divide-y divide-[#DFE5DE] rounded-md border border-[#DFE5DE]">
                 {passport.events.map((ev) => (
-                  <li key={ev.id} className="flex items-start gap-2.5 rounded-xl border border-slate-100 p-3 text-xs">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#166534]" />
+                  <li key={ev.id} className="flex items-start gap-2.5 p-3 text-xs">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#214E36]" />
                     <div>
-                      <p className="font-bold text-[#1F2937]">{ev.event_title}</p>
-                      <p className="text-[11px] text-[#64748B]">
-                        {formatLocalDateTime(ev.occurred_at)} {ev.actor_organisation ? `• ${ev.actor_organisation}` : ''}
+                      <p className="font-medium text-[#202822]">{ev.event_title}</p>
+                      <p className="text-[11px] tabular-nums text-[#647067]">
+                        {formatLocalDateTime(ev.occurred_at)} {ev.actor_organisation ? `· ${ev.actor_organisation}` : ''}
                       </p>
                     </div>
                   </li>
@@ -100,20 +104,20 @@ export function FoodPassportPage() {
               </ol>
             </div>
 
-            <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4 print:hidden">
+            <div className="flex flex-wrap gap-3 border-t border-[#DFE5DE] pt-4 print:hidden">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-[#1F2937]"
+                className="btn-secondary text-xs"
               >
-                <Printer className="h-4 w-4" /> Print Passport
+                <Printer className="h-3.5 w-3.5" /> Print Passport
               </button>
               <button
                 type="button"
                 onClick={handleDownloadReceipt}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white"
+                className="btn-primary text-xs"
               >
-                <Download className="h-4 w-4" /> Download Donation Receipt
+                <Download className="h-3.5 w-3.5" /> Download Donation Receipt
               </button>
             </div>
           </div>

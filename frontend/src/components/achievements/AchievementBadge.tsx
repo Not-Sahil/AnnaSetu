@@ -19,31 +19,30 @@ export function AchievementBadge({
   const Icon = ICON_MAP[achievement.icon] || Award;
   return (
     <div
-      className={`flex items-start gap-3 rounded-2xl border p-4 transition-all ${
+      className={`flex items-start gap-3 rounded-lg border p-3.5 ${
         unlocked
-          ? 'border-[#22C55E]/40 bg-[#DCFCE7]/50 shadow-card'
-          : 'border-slate-200 bg-slate-50/70 opacity-70'
+          ? 'border-[#C8D7C4] bg-[#E8EEE5]/50'
+          : 'border-[#DFE5DE] bg-[#F7F7F2]/60 opacity-75'
       }`}
     >
       <div
-        className={`rounded-xl p-2.5 ${
-          unlocked ? 'bg-[#166534] text-white' : 'bg-slate-200 text-slate-500'
+        className={`rounded-md p-2 ${
+          unlocked ? 'bg-[#214E36] text-white' : 'bg-[#DFE5DE] text-[#647067]'
         }`}
       >
-        {unlocked ? <Icon className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
+        {unlocked ? <Icon className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
       </div>
       <div>
         <div className="flex items-center gap-2">
-          <p className="text-sm font-bold text-[#1F2937]">{achievement.name}</p>
+          <p className="text-sm font-semibold text-[#202822]">{achievement.name}</p>
           {unlocked && (
-            <span className="rounded-full bg-[#22C55E]/20 px-2 py-0.5 text-[10px] font-bold uppercase text-[#14532D]">
+            <span className="rounded-md bg-[#E8EEE5] px-1.5 py-0.5 text-[10px] font-medium text-[#214E36]">
               Earned
             </span>
           )}
         </div>
-        <p className="mt-1 text-xs text-[#64748B]">{achievement.description}</p>
+        <p className="mt-0.5 text-xs text-[#647067]">{achievement.description}</p>
       </div>
     </div>
   );
 }
-

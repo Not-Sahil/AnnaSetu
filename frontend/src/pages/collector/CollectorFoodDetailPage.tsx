@@ -142,55 +142,55 @@ export function CollectorFoodDetailPage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            <div className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-card">
+            <div className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
               <img
                 src={listing.image_url || CATEGORY_DEFAULT_IMAGES[listing.category]}
                 alt={listing.title}
                 className="h-64 w-full object-cover"
               />
-              <div className="p-6 space-y-4">
+              <div className="space-y-4 p-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={listing.status} />
                   <UrgencyBadge safeConsumeBy={listing.safe_consume_by} />
                   <ExpiryCountdown safeConsumeBy={listing.safe_consume_by} />
                 </div>
 
-                <p className="text-sm text-[#64748B]">{listing.description}</p>
+                <p className="text-sm text-[#647067]">{listing.description}</p>
 
-                <div className="grid gap-3 rounded-2xl bg-[#FAFAF5] p-4 text-xs sm:grid-cols-2">
-                  <div><strong>Donor:</strong> {listing.donor_profile?.organisation_name || 'Donor'}</div>
-                  <div><strong>Category:</strong> {CATEGORY_LABELS[listing.category]}</div>
-                  <div><strong>Dietary Type:</strong> {DIETARY_LABELS[listing.dietary_type]}</div>
+                <div className="grid gap-3 rounded-md border border-[#DFE5DE] bg-[#F7F7F2] p-4 text-xs tabular-nums sm:grid-cols-2">
+                  <div><strong className="font-medium text-[#202822]">Donor:</strong> {listing.donor_profile?.organisation_name || 'Donor'}</div>
+                  <div><strong className="font-medium text-[#202822]">Category:</strong> {CATEGORY_LABELS[listing.category]}</div>
+                  <div><strong className="font-medium text-[#202822]">Dietary Type:</strong> {DIETARY_LABELS[listing.dietary_type]}</div>
                   <div>
-                    <strong>Quantity:</strong> {listing.quantity} {listing.unit}
+                    <strong className="font-medium text-[#202822]">Quantity:</strong> {listing.quantity} {listing.unit}
                     {listing.weight_kg ? ` (${listing.weight_kg} kg)` : ''}
                   </div>
-                  <div><strong>Allergens:</strong> {listing.allergens || 'None specified'}</div>
-                  <div><strong>Refrigeration:</strong> {listing.refrigeration_required ? 'Required' : 'Not required'}</div>
-                  <div><strong>Prepared:</strong> {formatLocalDateTime(listing.prepared_at)}</div>
-                  <div><strong>Safe Consume By:</strong> {formatLocalDateTime(listing.safe_consume_by)}</div>
+                  <div><strong className="font-medium text-[#202822]">Allergens:</strong> {listing.allergens || 'None specified'}</div>
+                  <div><strong className="font-medium text-[#202822]">Refrigeration:</strong> {listing.refrigeration_required ? 'Required' : 'Not required'}</div>
+                  <div><strong className="font-medium text-[#202822]">Prepared:</strong> {formatLocalDateTime(listing.prepared_at)}</div>
+                  <div><strong className="font-medium text-[#202822]">Safe Consume By:</strong> {formatLocalDateTime(listing.safe_consume_by)}</div>
                   <div className="sm:col-span-2">
-                    <strong>Storage &amp; Packaging:</strong> {listing.storage_conditions} • {listing.packaging_condition}
+                    <strong className="font-medium text-[#202822]">Storage &amp; Packaging:</strong> {listing.storage_conditions} · {listing.packaging_condition}
                   </div>
                   <div className="sm:col-span-2">
-                    <strong>Pickup Window:</strong> {formatLocalDateTime(listing.pickup_start)} – {formatLocalDateTime(listing.pickup_end)}
+                    <strong className="font-medium text-[#202822]">Pickup Window:</strong> {formatLocalDateTime(listing.pickup_start)} – {formatLocalDateTime(listing.pickup_end)}
                   </div>
                   <div className="sm:col-span-2">
-                    <strong>Pickup Area:</strong> {listing.pickup_address}, {listing.city}
+                    <strong className="font-medium text-[#202822]">Pickup Area:</strong> {listing.pickup_address}, {listing.city}
                   </div>
                   {listing.pickup_instructions && (
                     <div className="sm:col-span-2">
-                      <strong>Instructions:</strong> {listing.pickup_instructions}
+                      <strong className="font-medium text-[#202822]">Instructions:</strong> {listing.pickup_instructions}
                     </div>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#F59E0B]" />
+            <div className="flex items-start gap-3 rounded-lg border border-[#F3D79A] bg-[#FEF3C7]/60 p-4 text-xs text-[#92400E]">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />
               <div>
-                <strong>Important Safety Notice:</strong> Donor food handling declarations do{' '}
+                <strong className="font-semibold">Important Safety Notice:</strong> Donor food handling declarations do{' '}
                 <strong>not</strong> constitute independent food safety certification. Inspect
                 temperature, odour, and packaging integrity upon collection.
               </div>
@@ -205,26 +205,28 @@ export function CollectorFoodDetailPage() {
           <div className="space-y-6 lg:col-span-5">
             {match && <MatchingScoreCard match={match} />}
 
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-[#1F2937]">
-                <MapPin className="h-4 w-4 text-[#166534]" />
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#202822]">
+                <MapPin className="h-4 w-4 text-[#214E36]" />
                 Pickup Map Location
               </h3>
-              <FoodRescueMap
-                listings={[listing]}
-                userCenter={[listing.latitude, listing.longitude]}
-                heightClass="h-56"
-              />
+              <div className="overflow-hidden rounded-md border border-[#DFE5DE]">
+                <FoodRescueMap
+                  listings={[listing]}
+                  userCenter={[listing.latitude, listing.longitude]}
+                  heightClass="h-56"
+                />
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
-              <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-                <Truck className="h-4 w-4 text-[#166534]" />
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+              <h2 className="flex items-center gap-2 border-b border-[#DFE5DE] pb-3 text-sm font-semibold text-[#202822]">
+                <Truck className="h-4 w-4 text-[#214E36]" />
                 Request Collection
               </h2>
 
               {!isEligibleToRequest ? (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-[#DC2626]">
+                <div className="mt-4 flex items-start gap-2 rounded-md border border-[#F5C6C2] bg-[#FDF2F2] p-3 text-xs text-[#B42318]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     This listing is <strong>{listing.status}</strong> or expired and cannot accept
@@ -234,14 +236,14 @@ export function CollectorFoodDetailPage() {
               ) : (
                 <form onSubmit={handleSubmitRequest} className="mt-4 space-y-3.5">
                   {flags.smartSplitAllocation && listing.allocation_mode === 'split' && (
-                    <div className="rounded-xl border border-emerald-900/15 bg-[#DCFCE7]/40 p-3 space-y-2">
-                      <p className="text-xs font-bold text-[#14532D]">
-                        Smart Split Donation • Remaining:{' '}
+                    <div className="space-y-2 rounded-md border border-[#214E36]/25 bg-[#E8EEE5]/50 p-3">
+                      <p className="text-xs font-medium text-[#214E36] tabular-nums">
+                        Smart Split Donation · Remaining:{' '}
                         {splitSummary?.remaining_quantity ?? listing.quantity} / {listing.quantity}{' '}
                         {listing.unit}
                       </p>
                       <div>
-                        <label className="block text-[11px] font-bold">
+                        <label className="block text-[11px] font-medium text-[#202822]">
                           Requested Quantity ({listing.unit})
                         </label>
                         <input
@@ -252,67 +254,67 @@ export function CollectorFoodDetailPage() {
                           required
                           value={requestedQty}
                           onChange={(e) => setRequestedQty(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm"
+                          className="input-field mt-1 tabular-nums"
                         />
                       </div>
                     </div>
                   )}
                   <div>
-                    <label className="block text-xs font-bold">Requested Pickup Time</label>
+                    <label className="block text-xs font-medium text-[#202822]">Requested Pickup Time</label>
                     <input
                       type="datetime-local"
                       required
                       value={requestedPickupAt}
                       onChange={(e) => setRequestedPickupAt(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                      className="input-field mt-1.5 tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold">Collection Contact Person</label>
+                    <label className="block text-xs font-medium text-[#202822]">Collection Contact Person</label>
                     <input
                       required
                       value={contactPerson}
                       onChange={(e) => setContactPerson(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                      className="input-field mt-1.5"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold">Contact Number</label>
+                    <label className="block text-xs font-medium text-[#202822]">Contact Number</label>
                     <input
                       required
                       value={contactNumber}
                       onChange={(e) => setContactNumber(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                      className="input-field mt-1.5 tabular-nums"
                     />
                   </div>
 
-                  <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937]">
+                  <label className="flex items-center gap-2 text-xs font-medium text-[#202822]">
                     <input
                       type="checkbox"
                       checked={transportAvailable}
                       onChange={(e) => setTransportAvailable(e.target.checked)}
-                      className="h-4 w-4 accent-[#166534]"
+                      className="h-4 w-4 accent-[#214E36]"
                     />
                     Dedicated pickup vehicle / transport available
                   </label>
 
                   <div>
-                    <label className="block text-xs font-bold">Message to Donor (Optional)</label>
+                    <label className="block text-xs font-medium text-[#202822]">Message to Donor (Optional)</label>
                     <textarea
                       rows={2}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Mention insulated boxes or arrival details..."
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                      className="input-field mt-1.5"
                     />
                   </div>
 
-                  <label className="flex items-start gap-2 rounded-xl border border-emerald-900/15 bg-[#FAFAF5] p-3 text-xs font-semibold text-[#1F2937]">
+                  <label className="flex items-start gap-2 rounded-md border border-[#DFE5DE] bg-[#F7F7F2] p-3 text-xs text-[#202822]">
                     <input
                       type="checkbox"
                       checked={acceptedHandling}
                       onChange={(e) => setAcceptedHandling(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#166534]"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[#214E36]"
                     />
                     <span>
                       I confirm our organisation can meet the stated storage, refrigeration, and
@@ -323,7 +325,7 @@ export function CollectorFoodDetailPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full rounded-xl bg-[#166534] py-3 text-xs font-bold text-white hover:bg-[#14532D] disabled:opacity-60"
+                    className="btn-primary w-full py-2.5 text-xs"
                   >
                     {submitting ? 'Submitting Request...' : 'Submit Collection Request'}
                   </button>

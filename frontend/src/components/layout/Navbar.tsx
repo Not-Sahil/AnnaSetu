@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, PlayCircle, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDashboardPathForRole } from '@/utils/roleRouting';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
@@ -19,24 +19,23 @@ export function Navbar() {
   };
 
   const navLinks = [
-    { to: '/', label: 'Home' },
     { to: '/how-it-works', label: 'How It Works' },
     { to: '/impact', label: 'Impact' },
-    { to: '/about', label: 'About Us' },
-    { to: '/leaderboard', label: 'Leaderboard' },
+    { to: '/collector/explore', label: 'Explore Food' },
+    { to: '/about', label: 'About' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-[#FAFAF5]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-[#DFE5DE] bg-white">
       {isMockMode && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
-          Local Mock Mode active (no Supabase keys configured). Data persists locally in your browser.{' '}
-          <Link to="/demo" className="font-bold underline">
-            Open Guided Demo
+        <div className="border-b border-[#F3D79A] bg-[#FEF3C7]/70 px-4 py-1 text-center text-xs font-medium text-[#92400E]">
+          Local sandbox mode active — data persists in your browser.{' '}
+          <Link to="/demo" className="font-semibold underline hover:text-[#202822]">
+            Guided demo
           </Link>
         </div>
       )}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="shrink-0">
           <AnnaSetuLogo />
         </Link>
@@ -47,8 +46,8 @@ export function Navbar() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `text-sm font-semibold transition-colors ${
-                  isActive ? 'text-[#166534]' : 'text-[#64748B] hover:text-[#1F2937]'
+                `text-sm font-medium transition-colors ${
+                  isActive ? 'text-[#214E36]' : 'text-[#647067] hover:text-[#202822]'
                 }`
               }
             >
@@ -57,28 +56,19 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            to="/demo"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#166534]/20 bg-[#DCFCE7]/60 px-3 py-2 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7]"
-          >
-            <PlayCircle className="h-4 w-4" />
-            Demo Mode
-          </Link>
+        <div className="hidden items-center gap-2.5 md:flex">
           {profile ? (
             <>
               <NotificationBell />
-              <Link
-                to={dashboardPath}
-                className="rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532D]"
-              >
+              <Link to={dashboardPath} className="btn-primary px-3.5 py-1.5 text-sm">
                 Dashboard
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
                 title="Sign out"
-                className="rounded-xl border border-slate-200 bg-white p-2 text-[#64748B] hover:text-[#DC2626]"
+                aria-label="Sign out"
+                className="btn-secondary p-2 text-[#647067] hover:text-[#B42318]"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -87,15 +77,12 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-xl px-3.5 py-2 text-sm font-semibold text-[#1F2937] hover:bg-emerald-900/5"
+                className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#202822] hover:bg-[#F7F7F2]"
               >
                 Login
               </Link>
-              <Link
-                to="/signup"
-                className="rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#14532D]"
-              >
-                Get Started
+              <Link to="/signup" className="btn-primary px-3.5 py-1.5 text-sm">
+                Donate Food
               </Link>
             </>
           )}
@@ -104,7 +91,7 @@ export function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
-          className="rounded-xl border border-slate-200 bg-white p-2 md:hidden"
+          className="rounded-lg border border-[#DFE5DE] bg-white p-1.5 text-[#202822] md:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -112,14 +99,14 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-2">
+        <div className="border-t border-[#DFE5DE] bg-white px-4 py-3 md:hidden">
+          <div className="flex flex-col gap-1">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm font-semibold text-[#1F2937] hover:bg-slate-50"
+                className="rounded-md px-3 py-2 text-sm font-medium text-[#202822] hover:bg-[#F7F7F2]"
               >
                 {item.label}
               </Link>
@@ -127,42 +114,42 @@ export function Navbar() {
             <Link
               to="/demo"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-[#DCFCE7] px-3 py-2 text-sm font-bold text-[#14532D]"
+              className="rounded-md px-3 py-2 text-sm font-medium text-[#214E36] hover:bg-[#E8EEE5]/60"
             >
-              Guided Demo Mode
+              Guided Demo
             </Link>
             {profile ? (
-              <>
+              <div className="mt-2 flex flex-col gap-2 border-t border-[#DFE5DE] pt-2">
                 <Link
                   to={dashboardPath}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl bg-[#166534] px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="btn-primary w-full text-center text-sm"
                 >
-                  Open {profile.role === 'donor' ? 'Donor' : profile.role === 'collector' ? 'Collector' : 'Role'} Dashboard
+                  Open Dashboard
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-[#DC2626]"
+                  className="btn-destructive w-full text-sm"
                 >
                   Sign Out
                 </button>
-              </>
+              </div>
             ) : (
-              <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[#DFE5DE] pt-2">
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-center text-sm font-semibold"
+                  className="btn-secondary text-center text-sm"
                 >
                   Login
                 </Link>
                 <Link
                   to="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-xl bg-[#166534] px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="btn-primary text-center text-sm"
                 >
-                  Get Started
+                  Donate Food
                 </Link>
               </div>
             )}
@@ -172,4 +159,3 @@ export function Navbar() {
     </header>
   );
 }
-

@@ -189,18 +189,18 @@ export function GuidedDemoPage() {
   const progressPct = Math.min(100, Math.round((step / 17) * 100));
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5]">
+    <div className="min-h-screen bg-[#F7F7F2]">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#14532D]">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E8EEE5] px-2.5 py-1 text-xs font-medium text-[#214E36]">
               <Sparkles className="h-3.5 w-3.5" /> Guided Hackathon Demonstration
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold text-[#14532D]">
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight text-[#202822] sm:text-3xl">
               AnnaSetu Live End-to-End Walkthrough
             </h1>
-            <p data-testid="demo-mode-subtitle" className="mt-1 text-sm text-[#64748B]">
+            <p data-testid="demo-mode-subtitle" className="mt-1 text-sm text-[#647067]">
               Executes real operations against {isMockMode ? 'the isolated local demo sandbox' : 'your configured Supabase PostgreSQL database'}.
             </p>
           </div>
@@ -208,38 +208,43 @@ export function GuidedDemoPage() {
             type="button"
             disabled={busy}
             onClick={handleResetDemo}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#1F2937] hover:bg-slate-50"
+            className="btn-secondary text-xs"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-3.5 w-3.5" />
             Reset Demo Sandbox
           </button>
         </div>
 
         {/* Guided Progress Bar */}
-        <div className="mt-6 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span>Demo Walkthrough Progress (Step {step} of 17)</span>
-            <span className="text-[#166534]">{progressPct}%</span>
+        <div className="mt-6 rounded-lg border border-[#DFE5DE] bg-white p-5">
+          <div className="flex items-center justify-between text-xs font-medium text-[#202822]">
+            <span className="tabular-nums">Demo Walkthrough Progress (Step {step} of 17)</span>
+            <span className="tabular-nums text-[#214E36]">{progressPct}%</span>
           </div>
-          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-[#22C55E] transition-all" style={{ width: `${progressPct}%` }} />
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E8EEE5]">
+            <div
+              className="h-full rounded-full bg-[#214E36] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
           </div>
           {profile && (
-            <p className="mt-3 text-xs text-[#64748B]">
-              Currently signed in as: <strong className="text-[#1F2937]">{profile.organisation_name}</strong> ({profile.role})
+            <p className="mt-3 text-xs text-[#647067]">
+              Currently signed in as: <strong className="font-semibold text-[#202822]">{profile.organisation_name}</strong> ({profile.role})
             </p>
           )}
         </div>
 
         {/* Interactive Action Steps */}
-        <div className="mt-6 space-y-4">
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-6 divide-y divide-[#DFE5DE] overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-xs font-bold uppercase text-[#166534]">Steps 1–5 • Donor Workflow</p>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#214E36]">
+                Steps 1–5 · Donor Workflow
+              </p>
+              <h2 className="mt-0.5 text-base font-semibold text-[#202822]">
                 Login as Demo Donor &amp; Post 50 Vegetarian Meals with Safety Checklist
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#647067]">
                 Creates a validated listing in Dadar West with all 9 handling declarations completed.
               </p>
             </div>
@@ -249,29 +254,31 @@ export function GuidedDemoPage() {
                   type="button"
                   disabled={busy}
                   onClick={handleStep1LoginDonor}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#166534]/30 px-3.5 py-2 text-xs font-bold text-[#166534]"
+                  className="btn-secondary text-xs text-[#214E36]"
                 >
-                  <Building2 className="h-4 w-4" /> 1. Login Demo Donor
+                  <Building2 className="h-3.5 w-3.5" /> 1. Login Demo Donor
                 </button>
               )}
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleStep2Post50Meals}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
+                className="btn-primary text-xs"
               >
                 <Play className="h-3.5 w-3.5" /> Post 50 Vegetarian Meals
               </button>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-xs font-bold uppercase text-[#166534]">Steps 6–9 • Collector Discovery</p>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#214E36]">
+                Steps 6–9 · Collector Discovery
+              </p>
+              <h2 className="mt-0.5 text-base font-semibold text-[#202822]">
                 Switch to Demo Collector, Match &amp; Request Collection
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#647067]">
                 Dadar Seva Community Kitchen (~1.4 km away) discovers the listing and submits a request.
               </p>
             </div>
@@ -279,7 +286,7 @@ export function GuidedDemoPage() {
               {demoListingId && (
                 <Link
                   to={`/collector/food/${demoListingId}`}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-bold text-[#1F2937]"
+                  className="btn-secondary text-xs"
                 >
                   Inspect Listing Page
                 </Link>
@@ -288,20 +295,20 @@ export function GuidedDemoPage() {
                 type="button"
                 disabled={busy || !demoListingId}
                 onClick={handleStep6SwitchCollectorAndRequest}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                className="btn-primary text-xs"
               >
-                <HeartHandshake className="h-4 w-4" /> Switch &amp; Request Collection
+                <HeartHandshake className="h-3.5 w-3.5" /> Switch &amp; Request Collection
               </button>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-3">
+          <div className="space-y-3 p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase text-[#166534]">
-                  Steps 10–13 • Atomic Booking &amp; Double-Booking Prevention
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#214E36]">
+                  Steps 10–13 · Atomic Booking &amp; Double-Booking Prevention
                 </p>
-                <h2 className="text-base font-bold text-[#1F2937]">
+                <h2 className="mt-0.5 text-base font-semibold text-[#202822]">
                   Approve Request &amp; Block Competing Collector Reservation
                 </h2>
               </div>
@@ -309,28 +316,31 @@ export function GuidedDemoPage() {
                 type="button"
                 disabled={busy || !demoRequestId}
                 onClick={handleStep10ApproveAndProveLock}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                className="btn-primary text-xs"
               >
-                <Lock className="h-4 w-4" /> Approve &amp; Test Double-Booking Lock
+                <Lock className="h-3.5 w-3.5" /> Approve &amp; Test Double-Booking Lock
               </button>
             </div>
             {demoRef && (
-              <div data-testid="demo-reserved-ref" className="rounded-xl bg-[#DCFCE7]/60 p-3 text-xs text-[#14532D]">
-                Reserved: <strong>{demoRef}</strong> • One-Time Pickup Code: <strong>{demoCode}</strong>
+              <div data-testid="demo-reserved-ref" className="rounded-md border border-[#214E36]/25 bg-[#E8EEE5] p-3 text-xs tabular-nums text-[#202822]">
+                Reserved: <strong className="font-mono">{demoRef}</strong> · One-Time Pickup Code:{' '}
+                <strong className="font-mono">{demoCode}</strong>
               </div>
             )}
             {concurrencyProof && (
-              <div data-testid="demo-concurrency-proof" className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
-                <ShieldAlert className="h-4 w-4 shrink-0 text-[#F59E0B]" />
+              <div data-testid="demo-concurrency-proof" className="flex items-center gap-2 rounded-md border border-[#F3D79A] bg-[#FEF3C7]/60 p-3 text-xs text-[#92400E]">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[#B45309]" />
                 <span>{concurrencyProof}</span>
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-xs font-bold uppercase text-[#166534]">Steps 14–15 • Pickup &amp; Redistribution</p>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#214E36]">
+                Steps 14–15 · Pickup &amp; Redistribution
+              </p>
+              <h2 className="mt-0.5 text-base font-semibold text-[#202822]">
                 Verify Pickup Code &amp; Confirm Redistribution (20 kg / 52 meals served)
               </h2>
             </div>
@@ -339,7 +349,7 @@ export function GuidedDemoPage() {
                 type="button"
                 disabled={busy || !demoCollectionId || step >= 15}
                 onClick={handleStep14ConfirmPickup}
-                className="rounded-xl border border-[#166534] px-4 py-2 text-xs font-bold text-[#166534] disabled:opacity-50"
+                className="btn-secondary text-xs tabular-nums text-[#214E36]"
               >
                 14. Confirm Pickup ({demoCode || 'Code'})
               </button>
@@ -347,31 +357,27 @@ export function GuidedDemoPage() {
                 type="button"
                 disabled={busy || step < 15 || step >= 17}
                 onClick={handleStep15ConfirmRedistribution}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                className="btn-primary text-xs"
               >
-                <CheckCircle2 className="h-4 w-4" /> 15. Confirm Redistribution
+                <CheckCircle2 className="h-3.5 w-3.5" /> 15. Confirm Redistribution
               </button>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#22C55E]/40 bg-white p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 bg-[#E8EEE5]/30 p-5">
             <div>
-              <p className="text-xs font-bold uppercase text-[#166534]">Steps 16–17 • Impact &amp; Calculator</p>
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#214E36]">
+                Steps 16–17 · Impact &amp; Calculator
+              </p>
+              <h2 className="mt-0.5 text-base font-semibold text-[#202822]">
                 Inspect Updated Impact Dashboard &amp; Interactive Simulator
               </h2>
             </div>
-            <div className="flex gap-2">
-              <Link
-                to="/impact"
-                className="rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white"
-              >
+            <div className="flex flex-wrap gap-2">
+              <Link to="/impact" className="btn-primary text-xs">
                 Open Impact Dashboard &amp; Calculator →
               </Link>
-              <Link
-                to="/collector/map"
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-[#1F2937]"
-              >
+              <Link to="/collector/map" className="btn-secondary text-xs">
                 View Live Map
               </Link>
             </div>

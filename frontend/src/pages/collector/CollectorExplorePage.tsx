@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingSkeleton } from '@/components/common/Sta
 import { FoodCard } from '@/components/food/FoodComponents';
 import { UrgencyBadge } from '@/components/common/UrgencyBadge';
 import { ExpiryCountdown } from '@/components/common/ExpiryCountdown';
-import { calculateUrgency, CATEGORY_LABELS, DIETARY_LABELS } from '@/utils/urgency';
+import { calculateUrgency, CATEGORY_LABELS, DIETARY_LABELS, formatLocalDateTime } from '@/utils/urgency';
 
 type SortOption = 'recommended' | 'nearest' | 'expiring' | 'recent' | 'quantity';
 
@@ -67,15 +67,17 @@ export function CollectorExplorePage() {
 
   return (
     <DashboardLayout
-      title="Explore Available Surplus Food"
-      subtitle="Search, filter by dietary and storage compatibility, and claim eligible donations."
+      title="Explore Available Food"
+      subtitle="Filter surplus listings by dietary compatibility, distance, and collection deadline."
       actions={
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1">
+        <div className="flex items-center gap-0.5 rounded-lg border border-[#DFE5DE] bg-white p-0.5">
           <button
             type="button"
             onClick={() => setViewMode('grid')}
             aria-label="Grid view"
-            className={`rounded-lg p-1.5 ${viewMode === 'grid' ? 'bg-[#166534] text-white' : 'text-[#64748B]'}`}
+            className={`rounded-md p-1.5 ${
+              viewMode === 'grid' ? 'bg-[#214E36] text-white' : 'text-[#647067] hover:bg-[#F7F7F2]'
+            }`}
           >
             <LayoutGrid className="h-4 w-4" />
           </button>
@@ -83,7 +85,9 @@ export function CollectorExplorePage() {
             type="button"
             onClick={() => setViewMode('list')}
             aria-label="List view"
-            className={`rounded-lg p-1.5 ${viewMode === 'list' ? 'bg-[#166534] text-white' : 'text-[#64748B]'}`}
+            className={`rounded-md p-1.5 ${
+              viewMode === 'list' ? 'bg-[#214E36] text-white' : 'text-[#647067] hover:bg-[#F7F7F2]'
+            }`}
           >
             <List className="h-4 w-4" />
           </button>
@@ -91,23 +95,23 @@ export function CollectorExplorePage() {
       }
     >
       {/* Filters */}
-      <div className="mb-6 grid gap-3 rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card sm:grid-cols-2 lg:grid-cols-6">
+      <div className="mb-5 grid gap-3 rounded-lg border border-[#DFE5DE] bg-white p-3.5 shadow-card sm:grid-cols-2 lg:grid-cols-6">
         <div className="relative lg:col-span-2">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#647067]" />
           <input
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search food, donor, or city..."
-            className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm"
+            className="input-field pl-9"
           />
         </div>
 
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value as FoodCategory | 'all')}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="input-field"
         >
-          <option value="all">All Categories</option>
+          <option value="all">All categories</option>
           {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
@@ -118,9 +122,9 @@ export function CollectorExplorePage() {
         <select
           value={dietary}
           onChange={(e) => setDietary(e.target.value as DietaryType | 'all')}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="input-field"
         >
-          <option value="all">All Dietary Types</option>
+          <option value="all">All dietary types</option>
           {(Object.keys(DIETARY_LABELS) as DietaryType[]).map((d) => (
             <option key={d} value={d}>
               {DIETARY_LABELS[d]}
@@ -131,7 +135,7 @@ export function CollectorExplorePage() {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="input-field"
         >
           <option value="recommended">Sort: Recommended</option>
           <option value="nearest">Sort: Nearest first</option>
@@ -140,20 +144,20 @@ export function CollectorExplorePage() {
           <option value="quantity">Sort: Largest quantity</option>
         </select>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs">
-          <label className="flex items-center gap-1.5 font-semibold cursor-pointer">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#DFE5DE] px-3 py-2 text-xs">
+          <label className="flex cursor-pointer items-center gap-1.5 font-medium text-[#202822]">
             <input
               type="checkbox"
               checked={urgentOnly}
               onChange={(e) => setUrgentOnly(e.target.checked)}
-              className="accent-[#DC2626]"
+              className="accent-[#B42318]"
             />
-            Urgent/Priority
+            Urgent only
           </label>
           <select
             value={maxDistanceKm}
             onChange={(e) => setMaxDistanceKm(Number(e.target.value))}
-            className="bg-transparent font-bold text-[#166534] outline-none"
+            className="bg-transparent font-medium text-[#214E36] outline-none tabular-nums"
             aria-label="Maximum distance"
           >
             <option value={5}>≤5 km</option>
@@ -174,7 +178,7 @@ export function CollectorExplorePage() {
           description="Try widening your distance filter or clearing category restrictions."
         />
       ) : viewMode === 'grid' ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
             <FoodCard
               key={item.id}
@@ -185,45 +189,63 @@ export function CollectorExplorePage() {
           ))}
         </div>
       ) : (
-        <div className="space-y-3">
-          {filtered.map((item) => {
-            const match = matchesByListingId[item.id];
-            return (
-              <div
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-base font-bold text-[#1F2937]">{item.title}</h3>
-                    <UrgencyBadge safeConsumeBy={item.safe_consume_by} />
-                    {match?.eligible && (
-                      <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-bold text-[#14532D]">
-                        {Math.round(match.score)}% Match
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[#64748B]">
-                    {item.donor_profile?.organisation_name} • {item.quantity} {item.unit} •{' '}
-                    {match?.approximate_distance_km != null
-                      ? `~${match.approximate_distance_km} km straight-line`
-                      : item.city}
-                  </p>
-                  <ExpiryCountdown safeConsumeBy={item.safe_consume_by} />
-                </div>
-
-                <Link
-                  to={`/collector/food/${item.id}`}
-                  className="rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
-                >
-                  View &amp; Request
-                </Link>
-              </div>
-            );
-          })}
+        <div className="overflow-x-auto rounded-lg border border-[#DFE5DE] bg-white shadow-card">
+          <table className="min-w-full divide-y divide-[#DFE5DE] text-left text-xs">
+            <thead className="bg-[#F7F7F2] font-medium text-[#647067]">
+              <tr>
+                <th className="px-4 py-2.5">Food item</th>
+                <th className="px-4 py-2.5">Quantity</th>
+                <th className="px-4 py-2.5">Location</th>
+                <th className="px-4 py-2.5">Deadline</th>
+                <th className="px-4 py-2.5">Urgency</th>
+                <th className="px-4 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DFE5DE]">
+              {filtered.map((item) => {
+                const match = matchesByListingId[item.id];
+                return (
+                  <tr key={item.id} className="hover:bg-[#F7F7F2]/50">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-[#202822]">{item.title}</p>
+                      <p className="text-[#647067]">
+                        {item.donor_profile?.organisation_name || 'Donor'} • {DIETARY_LABELS[item.dietary_type]}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3 font-medium text-[#202822] tabular-nums">
+                      {item.quantity} {item.unit}
+                    </td>
+                    <td className="px-4 py-3 text-[#647067] tabular-nums">
+                      {match?.approximate_distance_km != null
+                        ? `~${match.approximate_distance_km} km (${item.city})`
+                        : item.city}
+                    </td>
+                    <td className="px-4 py-3 text-[#647067] tabular-nums">
+                      <div>{formatLocalDateTime(item.pickup_end)}</div>
+                      <ExpiryCountdown safeConsumeBy={item.safe_consume_by} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        <UrgencyBadge safeConsumeBy={item.safe_consume_by} />
+                        {match?.eligible && (
+                          <span className="text-[11px] font-medium text-[#214E36] tabular-nums">
+                            {Math.round(match.score)}% match
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Link to={`/collector/food/${item.id}`} className="btn-primary px-3 py-1.5 text-xs">
+                        View details
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </DashboardLayout>
   );
 }
-

@@ -11,7 +11,7 @@ import { UrgencyBadge } from '@/components/common/UrgencyBadge';
 // Fix default marker icons in Vite bundles without breaking offline/test environments
 const pinIcon = L.divIcon({
   className: 'annasetu-pin',
-  html: `<div style="width:24px;height:24px;border-radius:9999px;background:#166534;border:3px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.35);"></div>`,
+  html: `<div style="width:24px;height:24px;border-radius:9999px;background:#214E36;border:3px solid #ffffff;box-shadow:0 2px 6px rgba(0,0,0,0.25);"></div>`,
   iconSize: [24, 24],
   iconAnchor: [12, 12],
 });
@@ -57,20 +57,20 @@ export function LocationPicker({
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold text-[#1F2937]">
+        <span className="text-xs font-medium text-[#202822]">
           Click map to position pickup pin
         </span>
         <button
           type="button"
           onClick={handleGeolocate}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#166534]/25 bg-[#DCFCE7]/60 px-3 py-1.5 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7]"
+          className="btn-secondary text-xs text-[#214E36]"
         >
           <LocateFixed className="h-3.5 w-3.5" />
           Use Current Location
         </button>
       </div>
 
-      <div className="h-56 w-full overflow-hidden rounded-2xl border border-emerald-900/15">
+      <div className="h-56 w-full overflow-hidden rounded-lg border border-[#DFE5DE]">
         <MapContainer
           center={[latitude, longitude]}
           zoom={13}
@@ -90,10 +90,10 @@ export function LocationPicker({
 }
 
 const URGENCY_MARKER_COLORS = {
-  normal: '#22C55E',
-  priority: '#F59E0B',
-  urgent: '#DC2626',
-  expired: '#94A3B8',
+  normal: '#214E36',
+  priority: '#B45309',
+  urgent: '#B42318',
+  expired: '#647067',
 };
 
 export function FoodRescueMap({
@@ -108,7 +108,7 @@ export function FoodRescueMap({
   heightClass?: string;
 }) {
   return (
-    <div className={`w-full overflow-hidden rounded-2xl border border-emerald-900/15 bg-white shadow-card ${heightClass}`}>
+    <div className={`w-full overflow-hidden rounded-lg border border-[#DFE5DE] bg-white ${heightClass}`}>
       <MapContainer center={userCenter} zoom={12} style={{ height: '100%', width: '100%' }}>
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -120,16 +120,16 @@ export function FoodRescueMap({
         <CircleMarker
           center={userCenter}
           radius={9}
-          pathOptions={{ color: '#14532D', fillColor: '#166534', fillOpacity: 0.9, weight: 3 }}
+          pathOptions={{ color: '#183B28', fillColor: '#214E36', fillOpacity: 0.9, weight: 3 }}
         >
           <Popup>
-            <div className="text-xs font-bold text-[#14532D]">Your Current / Organisation Location</div>
+            <div className="text-xs font-semibold text-[#214E36]">Your Current / Organisation Location</div>
           </Popup>
         </CircleMarker>
 
         {listings.map((item) => {
           const urgency = item.status === 'available' ? calculateUrgency(item.safe_consume_by) : 'expired';
-          const color = item.status === 'available' ? URGENCY_MARKER_COLORS[urgency] : '#94A3B8';
+          const color = item.status === 'available' ? URGENCY_MARKER_COLORS[urgency] : '#647067';
           return (
             <CircleMarker
               key={item.id}
@@ -142,22 +142,22 @@ export function FoodRescueMap({
             >
               <Popup>
                 <div className="min-w-[200px] space-y-1.5 text-xs">
-                  <p className="font-bold text-[#1F2937]">{item.title}</p>
-                  <p className="text-[#64748B]">
-                    {item.donor_profile?.organisation_name || 'Donor'} • {item.city}
+                  <p className="font-semibold text-[#202822]">{item.title}</p>
+                  <p className="text-[#647067]">
+                    {item.donor_profile?.organisation_name || 'Donor'} · {item.city}
                   </p>
-                  <p className="font-semibold text-[#166534]">
+                  <p className="font-medium tabular-nums text-[#214E36]">
                     {item.quantity} {item.unit} ({CATEGORY_LABELS[item.category]})
                   </p>
                   <div className="pt-0.5">
                     <UrgencyBadge safeConsumeBy={item.safe_consume_by} />
                   </div>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] tabular-nums text-[#647067]">
                     {formatRemainingTime(item.safe_consume_by)}
                   </p>
                   <Link
                     to={`/collector/food/${item.id}`}
-                    className="mt-1 inline-block rounded-lg bg-[#166534] px-3 py-1.5 text-[11px] font-bold text-white"
+                    className="mt-1 inline-block rounded-md bg-[#214E36] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#183B28]"
                   >
                     View &amp; Request
                   </Link>

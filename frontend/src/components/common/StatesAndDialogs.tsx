@@ -3,14 +3,14 @@ import React from 'react';
 
 export function LoadingSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading content">
+    <div className="space-y-3" aria-busy="true" aria-label="Loading content">
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-24 w-full animate-pulse rounded-2xl border border-emerald-900/5 bg-white/80 p-5"
+          className="h-20 w-full animate-pulse rounded-lg border border-[#DFE5DE] bg-white p-4"
         >
-          <div className="h-4 w-1/3 rounded bg-slate-200" />
-          <div className="mt-3 h-3 w-2/3 rounded bg-slate-100" />
+          <div className="h-3.5 w-1/3 rounded bg-[#E8EEE5]" />
+          <div className="mt-3 h-3 w-2/3 rounded bg-[#F7F7F2]" />
         </div>
       ))}
     </div>
@@ -29,13 +29,13 @@ export function EmptyState({
   icon?: typeof PackageOpen;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-emerald-900/15 bg-white px-6 py-12 text-center">
-      <div className="rounded-2xl bg-[#DCFCE7] p-3.5 text-[#166534]">
-        <Icon className="h-7 w-7" />
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#DFE5DE] bg-white px-6 py-10 text-center">
+      <div className="rounded-lg bg-[#E8EEE5] p-3 text-[#214E36]">
+        <Icon className="h-6 w-6" />
       </div>
-      <h3 className="mt-4 text-base font-bold text-[#1F2937]">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-[#64748B]">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+      <h3 className="mt-3.5 text-sm font-semibold text-[#202822]">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-[#647067]">{description}</p>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -52,16 +52,16 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/60 px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center rounded-lg border border-[#F5C6C2] bg-[#FDF2F2] px-6 py-8 text-center"
     >
-      <AlertCircle className="h-8 w-8 text-[#DC2626]" />
-      <h3 className="mt-3 text-base font-bold text-[#1F2937]">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-[#64748B]">{message}</p>
+      <AlertCircle className="h-7 w-7 text-[#B42318]" />
+      <h3 className="mt-3 text-sm font-semibold text-[#202822]">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-[#647067]">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532D]"
+          className="btn-primary mt-4 text-xs"
         >
           Try Again
         </button>
@@ -92,19 +92,19 @@ export function ConfirmationDialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202822]/40 p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full max-w-md rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-elevated">
-        <h3 className="text-lg font-bold text-[#1F2937]">{title}</h3>
-        <p className="mt-2 text-sm text-[#64748B]">{description}</p>
-        <div className="mt-6 flex justify-end gap-3">
+      <div className="w-full max-w-md rounded-lg border border-[#DFE5DE] bg-white p-5 shadow-elevated">
+        <h3 className="text-base font-semibold text-[#202822]">{title}</h3>
+        <p className="mt-1.5 text-sm text-[#647067]">{description}</p>
+        <div className="mt-5 flex justify-end gap-2.5">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-[#1F2937] hover:bg-slate-50"
+            className="btn-secondary text-xs"
           >
             Cancel
           </button>
@@ -112,8 +112,8 @@ export function ConfirmationDialog({
             type="button"
             disabled={loading}
             onClick={onConfirm}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${
-              destructive ? 'bg-[#DC2626] hover:bg-red-700' : 'bg-[#166534] hover:bg-[#14532D]'
+            className={`rounded-lg px-4 py-2 text-xs font-medium text-white disabled:opacity-50 ${
+              destructive ? 'bg-[#B42318] hover:bg-[#912018]' : 'bg-[#214E36] hover:bg-[#183B28]'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}
@@ -123,4 +123,3 @@ export function ConfirmationDialog({
     </div>
   );
 }
-

@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CheckCircle2, Compass, Flame, Inbox, Leaf, MapPin, Truck } from 'lucide-react';
+import { Compass, Inbox } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/data/dataService';
 import { useMatchingListings } from '@/hooks/useMatchingListings';
 import type { CollectionRecord, CollectionRequest } from '@/types/domain';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { StatCard } from '@/components/common/StatCard';
 import { EmptyState, LoadingSkeleton } from '@/components/common/StatesAndDialogs';
 import { FoodCard } from '@/components/food/FoodComponents';
 import { FoodRescueMap } from '@/components/maps/LeafletComponents';
@@ -82,15 +81,12 @@ export function CollectorDashboardPage() {
 
   return (
     <DashboardLayout
-      title={`Welcome, ${profile?.organisation_name || 'Collector'}`}
-      subtitle="Discover urgent surplus food, match capacity, and coordinate verified community pickups."
+      title={profile?.organisation_name || 'Collector Operations'}
+      subtitle="View nearby surplus food, match capacity, and plan verified pickups."
       actions={
-        <Link
-          to="/collector/explore"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#166534] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
-        >
+        <Link to="/collector/explore" className="btn-primary px-3.5 py-2 text-xs">
           <Compass className="h-4 w-4" />
-          Explore Available Food
+          View available food
         </Link>
       }
     >
@@ -98,111 +94,121 @@ export function CollectorDashboardPage() {
         <LoadingSkeleton rows={4} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              label="Available Donations"
-              value={listings.length}
-              subtext={`${urgentListings.length} urgent (<1h)`}
-              icon={Flame}
-              accent={urgentListings.length > 0 ? 'red' : 'green'}
-            />
-            <StatCard
-              label="Active Pickups & Requests"
-              value={upcomingPickups.length}
-              subtext={`${pendingReqs.length} pending donor approval`}
-              icon={Truck}
-              accent="amber"
-            />
-            <StatCard
-              label="Completed Collections"
-              value={completedCols.length}
-              subtext={`${mealsServed} actual meals served`}
-              icon={CheckCircle2}
-            />
-            <StatCard
-              label="Total Food Collected"
-              value={`${collectedKg.toFixed(1)} kg`}
-              subtext={`~${impactEst.illustrativeCo2eAvoidedKg} kg CO₂e avoided`}
-              icon={Leaf}
-            />
+          {/* Compact Operational Metrics Strip */}
+          <div className="grid divide-y divide-[#DFE5DE] rounded-lg border border-[#DFE5DE] bg-white shadow-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Available donations</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#202822] tabular-nums">
+                {listings.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
+                <span className={urgentListings.length > 0 ? 'font-medium text-[#B42318]' : ''}>
+                  {urgentListings.length} urgent (&lt;1h)
+                </span>
+              </p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Upcoming pickups</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#B45309] tabular-nums">
+                {upcomingPickups.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
+                {pendingReqs.length} pending donor approval
+              </p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Completed collections</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#202822] tabular-nums">
+                {completedCols.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">{mealsServed} actual meals served</p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Total food collected</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#214E36] tabular-nums">
+                {collectedKg.toFixed(1)} kg
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
+                ~{impactEst.illustrativeCo2eAvoidedKg} kg CO₂e avoided
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Map preview */}
-            <div className="lg:col-span-8 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-4 shadow-card lg:col-span-8">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-                  <MapPin className="h-4 w-4 text-[#166534]" />
-                  Nearby Donations Map
-                </h2>
-                <Link to="/collector/map" className="text-xs font-bold text-[#166534] hover:underline">
+                <h2 className="text-sm font-semibold text-[#202822]">Nearby donations map</h2>
+                <Link to="/collector/map" className="text-xs font-medium text-[#214E36] hover:underline">
                   Full-screen map →
                 </Link>
               </div>
               <FoodRescueMap listings={listings} userCenter={center} heightClass="h-80" />
             </div>
 
-            {/* Quick Demand & Capacity Control */}
-            <div className="lg:col-span-4 space-y-5">
+            {/* Demand, Capacity & Scheduled Pickups */}
+            <div className="space-y-5 lg:col-span-4">
               <form
                 onSubmit={handleSaveCapacity}
-                className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-4"
+                className="rounded-lg border border-[#DFE5DE] bg-white p-4 shadow-card space-y-3"
               >
-                <h2 className="text-base font-bold text-[#1F2937]">Daily Demand &amp; Capacity</h2>
-                <p className="text-xs text-[#64748B]">
-                  Used by the intelligent matching engine to recommend compatible donations.
-                </p>
                 <div>
-                  <label className="block text-xs font-bold">Daily Food Requirement (kg)</label>
+                  <h2 className="text-sm font-semibold text-[#202822]">Daily demand &amp; capacity</h2>
+                  <p className="text-xs text-[#647067]">
+                    Informs deterministic matching compatibility scores.
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#202822]">
+                    Daily food requirement (kg)
+                  </label>
                   <input
                     type="number"
                     min={0}
                     value={dailyNeed}
                     onChange={(e) => setDailyNeed(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="input-field mt-1 tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold">Maximum Collection Capacity (kg)</label>
+                  <label className="block text-xs font-medium text-[#202822]">
+                    Maximum collection capacity (kg)
+                  </label>
                   <input
                     type="number"
                     min={1}
                     value={maxCap}
                     onChange={(e) => setMaxCap(Number(e.target.value))}
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    className="input-field mt-1 tabular-nums"
                   />
                 </div>
-                <button
-                  type="submit"
-                  disabled={savingCap}
-                  className="w-full rounded-xl bg-[#166534] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
-                >
-                  {savingCap ? 'Updating...' : 'Update Capacity'}
+                <button type="submit" disabled={savingCap} className="btn-primary w-full py-2 text-xs">
+                  {savingCap ? 'Updating...' : 'Update capacity'}
                 </button>
               </form>
 
-              <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-[#1F2937]">Upcoming Pickups</h3>
-                  <Link to="/collector/requests" className="text-xs font-bold text-[#166534] hover:underline">
-                    Manage
+              <div className="rounded-lg border border-[#DFE5DE] bg-white p-4 shadow-card">
+                <div className="flex items-center justify-between border-b border-[#DFE5DE] pb-2.5">
+                  <h3 className="text-sm font-semibold text-[#202822]">Upcoming pickups</h3>
+                  <Link to="/collector/requests" className="text-xs font-medium text-[#214E36] hover:underline">
+                    Manage →
                   </Link>
                 </div>
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-2.5 divide-y divide-[#DFE5DE]">
                   {upcomingPickups.length === 0 ? (
-                    <p className="text-xs text-[#64748B]">No active pickups scheduled.</p>
+                    <p className="py-2 text-xs text-[#647067]">No active pickups scheduled.</p>
                   ) : (
-                    upcomingPickups.slice(0, 3).map((col) => (
+                    upcomingPickups.slice(0, 4).map((col) => (
                       <Link
                         key={col.id}
                         to="/collector/requests"
-                        className="block rounded-xl border border-slate-200 bg-[#FAFAF5] p-3 hover:border-[#166534]/40"
+                        className="block py-2 first:pt-0 last:pb-0 hover:bg-[#F7F7F2]/60"
                       >
-                        <p className="text-xs font-bold text-[#1F2937]">
+                        <p className="truncate text-xs font-medium text-[#202822]">
                           {col.listing?.title || col.collection_reference}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#64748B]">
-                          Ref: {col.collection_reference} • Status: {col.status}
+                        <p className="mt-0.5 text-[11px] text-[#647067] tabular-nums">
+                          Ref: {col.collection_reference} • {col.status}
                         </p>
                       </Link>
                     ))
@@ -212,28 +218,28 @@ export function CollectorDashboardPage() {
             </div>
           </div>
 
-          {/* Recommended Listings */}
+          {/* Recommended Matches */}
           <section>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-3 flex items-baseline justify-between">
               <div>
-                <h2 className="text-lg font-bold text-[#1F2937]">Recommended Matches For Your Kitchen</h2>
-                <p className="text-xs text-[#64748B]">
-                  Ranked by proximity, remaining safe window, capacity, and dietary compatibility.
+                <h2 className="text-base font-semibold text-[#202822]">Recommended matches</h2>
+                <p className="text-xs text-[#647067]">
+                  Ranked by proximity, remaining collection window, capacity, and dietary fit.
                 </p>
               </div>
-              <Link to="/collector/explore" className="text-xs font-bold text-[#166534] hover:underline">
-                Browse all →
+              <Link to="/collector/explore" className="text-xs font-medium text-[#214E36] hover:underline">
+                View available food →
               </Link>
             </div>
 
             {recommended.length === 0 ? (
               <EmptyState
                 title="No eligible matched listings right now"
-                description="Try exploring all available food or adjusting your accepted categories and capacity."
+                description="Explore all available food or update your accepted categories and capacity."
                 icon={Inbox}
               />
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {recommended.slice(0, 3).map((item) => (
                   <FoodCard
                     key={item.id}
@@ -250,4 +256,3 @@ export function CollectorDashboardPage() {
     </DashboardLayout>
   );
 }
-

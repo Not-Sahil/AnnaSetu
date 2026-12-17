@@ -129,7 +129,7 @@ export function DonorListingDetailPage() {
         listing && ['draft', 'available'].includes(listing.status) ? (
           <Link
             to={`/donor/listings/${listing.id}/edit`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#1F2937]"
+            className="btn-secondary text-xs"
           >
             <Edit3 className="h-3.5 w-3.5" /> Edit Listing
           </Link>
@@ -144,67 +144,73 @@ export function DonorListingDetailPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
             {approvedBanner && (
-              <div className="rounded-2xl border border-[#22C55E] bg-[#DCFCE7]/80 p-5">
-                <div className="flex items-center gap-2 text-sm font-extrabold text-[#14532D]">
-                  <KeyRound className="h-5 w-5" />
-                  Listing Atomically Reserved!
+              <div className="rounded-lg border border-[#214E36]/30 bg-[#E8EEE5] p-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[#214E36]">
+                  <KeyRound className="h-4 w-4" />
+                  Listing Atomically Reserved
                 </div>
-                <p className="mt-1 text-xs text-[#1F2937]">
-                  Collection Reference: <strong>{approvedBanner.reference}</strong> • One-Time
-                  Pickup Code: <strong className="text-base">{approvedBanner.code}</strong>
+                <p className="mt-1 text-xs text-[#202822] tabular-nums">
+                  Collection Reference: <strong>{approvedBanner.reference}</strong> · One-Time
+                  Pickup Code: <strong className="font-mono text-sm">{approvedBanner.code}</strong>
                 </p>
               </div>
             )}
 
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={listing.status} />
                 <UrgencyBadge safeConsumeBy={listing.safe_consume_by} />
                 <ExpiryCountdown safeConsumeBy={listing.safe_consume_by} />
               </div>
-              <p className="mt-4 text-sm text-[#64748B]">{listing.description}</p>
+              <p className="mt-4 text-sm text-[#647067]">{listing.description}</p>
 
-              <div className="mt-5 grid gap-3 rounded-2xl bg-[#FAFAF5] p-4 text-xs sm:grid-cols-2">
-                <div><strong>Category:</strong> {CATEGORY_LABELS[listing.category]}</div>
-                <div><strong>Dietary:</strong> {DIETARY_LABELS[listing.dietary_type]}</div>
+              <div className="mt-5 grid gap-3 rounded-md border border-[#DFE5DE] bg-[#F7F7F2] p-4 text-xs tabular-nums sm:grid-cols-2">
+                <div><strong className="font-medium text-[#202822]">Category:</strong> {CATEGORY_LABELS[listing.category]}</div>
+                <div><strong className="font-medium text-[#202822]">Dietary:</strong> {DIETARY_LABELS[listing.dietary_type]}</div>
                 <div>
-                  <strong>Quantity:</strong> {listing.quantity} {listing.unit}
+                  <strong className="font-medium text-[#202822]">Quantity:</strong> {listing.quantity} {listing.unit}
                   {listing.weight_kg ? ` (${listing.weight_kg} kg)` : ''}
                 </div>
-                <div><strong>Allergens:</strong> {listing.allergens || 'None specified'}</div>
-                <div><strong>Prepared:</strong> {formatLocalDateTime(listing.prepared_at)}</div>
-                <div><strong>Safe Consume By:</strong> {formatLocalDateTime(listing.safe_consume_by)}</div>
-                <div><strong>Pickup Window:</strong> {formatLocalDateTime(listing.pickup_start)} – {formatLocalDateTime(listing.pickup_end)}</div>
-                <div><strong>Address:</strong> {listing.pickup_address}, {listing.city}</div>
+                <div><strong className="font-medium text-[#202822]">Allergens:</strong> {listing.allergens || 'None specified'}</div>
+                <div><strong className="font-medium text-[#202822]">Prepared:</strong> {formatLocalDateTime(listing.prepared_at)}</div>
+                <div><strong className="font-medium text-[#202822]">Safe Consume By:</strong> {formatLocalDateTime(listing.safe_consume_by)}</div>
+                <div><strong className="font-medium text-[#202822]">Pickup Window:</strong> {formatLocalDateTime(listing.pickup_start)} – {formatLocalDateTime(listing.pickup_end)}</div>
+                <div><strong className="font-medium text-[#202822]">Address:</strong> {listing.pickup_address}, {listing.city}</div>
               </div>
             </div>
 
             {/* Requests */}
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
-              <h2 className="text-base font-bold text-[#1F2937]">Collection Requests ({requests.length})</h2>
-              <div className="mt-4 space-y-3">
-                {requests.length === 0 ? (
-                  <p className="text-xs text-[#64748B]">No requests received yet.</p>
-                ) : (
-                  requests.map((req) => (
-                    <div key={req.id} className="rounded-xl border border-slate-200 p-4">
+            <div className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+              <div className="border-b border-[#DFE5DE] px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-[#202822] tabular-nums">
+                  Collection Requests ({requests.length})
+                </h2>
+              </div>
+              {requests.length === 0 ? (
+                <p className="p-5 text-xs text-[#647067]">No requests received yet.</p>
+              ) : (
+                <div className="divide-y divide-[#DFE5DE]">
+                  {requests.map((req) => (
+                    <div key={req.id} className="p-4 sm:px-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-[#1F2937]">
+                            <span className="text-sm font-semibold text-[#202822]">
                               {req.collector_profile?.organisation_name || 'Collector'}
                             </span>
                             <RequestStatusBadge status={req.status} />
                           </div>
-                          <p className="mt-1 text-xs text-[#64748B]">
-                            Contact: {req.contact_person} ({req.contact_number}) • Transport:{' '}
+                          <p className="mt-1 text-xs text-[#647067] tabular-nums">
+                            Contact: {req.contact_person} ({req.contact_number}) · Transport:{' '}
                             {req.transport_available ? 'Yes' : 'Needs coordination'}
                           </p>
-                          <p className="mt-1 text-xs text-[#64748B]">
+                          <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
                             Requested Pickup: {formatLocalDateTime(req.requested_pickup_at)}
                           </p>
                           {req.message && (
-                            <p className="mt-1.5 text-xs italic text-[#1F2937]">&ldquo;{req.message}&rdquo;</p>
+                            <p className="mt-1.5 border-l-2 border-[#DFE5DE] pl-2.5 text-xs text-[#202822]">
+                              &ldquo;{req.message}&rdquo;
+                            </p>
                           )}
                         </div>
 
@@ -214,7 +220,7 @@ export function DonorListingDetailPage() {
                               type="button"
                               disabled={busyId === req.id}
                               onClick={() => handleApprove(req.id)}
-                              className="rounded-xl bg-[#166534] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#14532D] disabled:opacity-60"
+                              className="btn-primary text-xs"
                             >
                               {busyId === req.id ? 'Locking...' : 'Approve'}
                             </button>
@@ -222,7 +228,7 @@ export function DonorListingDetailPage() {
                               type="button"
                               disabled={busyId === req.id}
                               onClick={() => handleReject(req.id)}
-                              className="rounded-xl border border-red-200 px-3 py-2 text-xs font-bold text-[#DC2626] hover:bg-red-50"
+                              className="btn-destructive text-xs"
                             >
                               Reject
                             </button>
@@ -230,9 +236,9 @@ export function DonorListingDetailPage() {
                         )}
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <FoodSafetyChecklist
@@ -244,8 +250,8 @@ export function DonorListingDetailPage() {
           </div>
 
           <div className="space-y-6 lg:col-span-4">
-            <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <h3 className="text-sm font-bold text-[#1F2937]">Redistribution Progress</h3>
+            <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+              <h3 className="text-sm font-semibold text-[#202822]">Redistribution Progress</h3>
               <div className="mt-4">
                 <CollectionTimeline
                   listingStatus={listing.status}
@@ -256,16 +262,16 @@ export function DonorListingDetailPage() {
               </div>
 
               {collection && collection.status === 'reserved' && (
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-xs text-[#64748B]">
-                    Ref: <strong>{collection.collection_reference}</strong>
-                    {collection.pickup_code_plain ? ` • Code: ${collection.pickup_code_plain}` : ''}
+                <div className="mt-5 border-t border-[#DFE5DE] pt-4">
+                  <p className="text-xs text-[#647067] tabular-nums">
+                    Ref: <strong className="font-mono text-[#202822]">{collection.collection_reference}</strong>
+                    {collection.pickup_code_plain ? ` · Code: ${collection.pickup_code_plain}` : ''}
                   </p>
                   <button
                     type="button"
                     disabled={busyId === collection.id}
                     onClick={handleDonorConfirmPickup}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#166534] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+                    className="btn-primary mt-3 w-full text-xs"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     Confirm Handover / Pickup
@@ -274,7 +280,7 @@ export function DonorListingDetailPage() {
                     type="button"
                     disabled={busyId === collection.id}
                     onClick={handleReissueCode}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2 text-xs font-semibold text-[#1F2937] hover:bg-slate-50"
+                    className="btn-secondary mt-2 w-full text-xs"
                   >
                     <KeyRound className="h-3.5 w-3.5" />
                     Reissue Pickup Code
@@ -285,7 +291,7 @@ export function DonorListingDetailPage() {
               {collection && flags.digitalFoodPassport && (
                 <Link
                   to={`/passport/${collection.collection_reference}`}
-                  className="mt-3 block text-center text-xs font-bold text-[#166534] underline"
+                  className="mt-3 block text-center text-xs font-medium text-[#214E36] hover:underline"
                 >
                   View Digital Food Passport ({collection.collection_reference})
                 </Link>
@@ -294,7 +300,7 @@ export function DonorListingDetailPage() {
               {flags.smartSplitAllocation && (
                 <Link
                   to={`/donor/allocation/${listing.id}`}
-                  className="mt-3 block rounded-xl border border-[#166534]/30 py-2 text-center text-xs font-bold text-[#166534]"
+                  className="btn-secondary mt-3 w-full justify-center text-xs text-[#214E36]"
                 >
                   Open Smart Split Allocation
                 </Link>
@@ -302,38 +308,38 @@ export function DonorListingDetailPage() {
             </div>
 
             {listing.status === 'available' && (
-              <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
+              <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#1F2937]">
-                    <Sparkles className="h-4 w-4 text-[#166534]" />
+                  <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#202822]">
+                    <Sparkles className="h-4 w-4 text-[#214E36]" />
                     Recommended Nearby Organisations
                   </h3>
-                  <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#14532D]">
+                  <span className="rounded-md bg-[#E8EEE5] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#214E36]">
                     {recommendedCollectors.length} matched
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-[#64748B]">
+                <p className="mt-1 text-[11px] text-[#647067]">
                   Deterministic compatibility score (proximity, demand, capacity &amp; storage).
                 </p>
-                <div className="mt-3 space-y-3">
+                <div className="mt-3 divide-y divide-[#DFE5DE] rounded-md border border-[#DFE5DE]">
                   {recommendedCollectors.length === 0 ? (
-                    <p className="text-xs text-[#64748B]">
+                    <p className="p-3 text-xs text-[#647067]">
                       No compatible organisations matched within range right now.
                     </p>
                   ) : (
                     recommendedCollectors.slice(0, 4).map((rec) => (
-                      <div key={rec.collector_id} className="rounded-xl border border-slate-200 bg-[#FAFAF5] p-3 text-xs">
+                      <div key={rec.collector_id} className="p-3 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#1F2937]">{rec.organisation_name}</span>
-                          <span className="rounded-full bg-[#166534] px-2 py-0.5 text-[11px] font-bold text-white">
+                          <span className="font-semibold text-[#202822]">{rec.organisation_name}</span>
+                          <span className="rounded-md bg-[#214E36] px-2 py-0.5 text-[11px] font-medium tabular-nums text-white">
                             {Math.round(rec.match.score)}%
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#64748B]">
+                        <p className="mt-1 text-[11px] tabular-nums text-[#647067]">
                           {rec.match.approximate_distance_km != null
                             ? `~${rec.match.approximate_distance_km} km straight-line`
                             : rec.city || 'Nearby'}{' '}
-                          • Cap: {rec.maximum_collection_capacity ?? '—'} {rec.capacity_unit || 'kg'} •{' '}
+                          · Cap: {rec.maximum_collection_capacity ?? '—'} {rec.capacity_unit || 'kg'} ·{' '}
                           {rec.refrigeration_available ? 'Cold-chain ready' : 'Ambient storage'}
                         </p>
                       </div>

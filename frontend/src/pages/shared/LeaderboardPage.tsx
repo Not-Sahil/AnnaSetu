@@ -24,7 +24,9 @@ export function LeaderboardPage() {
     setLoading(true);
     Promise.all([
       dataService.getLeaderboard(roleTab, period),
-      user ? dataService.getUserAchievements(user.id) : Promise.resolve({ all: [], unlockedIds: new Set<string>() }),
+      user
+        ? dataService.getUserAchievements(user.id)
+        : Promise.resolve({ all: [], unlockedIds: new Set<string>() }),
     ])
       .then(([lb, ach]) => {
         setEntries(lb);
@@ -35,15 +37,17 @@ export function LeaderboardPage() {
 
   const content = (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#DFE5DE] bg-white p-3.5">
+        <div className="flex gap-1.5 rounded-md bg-[#F7F7F2] p-1 border border-[#DFE5DE]">
           {(['donor', 'collector'] as const).map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRoleTab(r)}
-              className={`rounded-xl px-4 py-2 text-xs font-bold capitalize ${
-                roleTab === r ? 'bg-[#166534] text-white' : 'bg-[#FAFAF5] text-[#64748B]'
+              className={`rounded px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
+                roleTab === r
+                  ? 'bg-[#214E36] text-white'
+                  : 'text-[#647067] hover:text-[#202822]'
               }`}
             >
               {r === 'donor' ? 'Top Donors' : 'Top Collectors'}
@@ -51,7 +55,7 @@ export function LeaderboardPage() {
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {[
             { id: 'weekly', label: 'Weekly' },
             { id: 'monthly', label: 'Monthly' },
@@ -61,8 +65,10 @@ export function LeaderboardPage() {
               key={p.id}
               type="button"
               onClick={() => setPeriod(p.id as typeof period)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                period === p.id ? 'bg-[#DCFCE7] text-[#14532D]' : 'text-[#64748B] hover:bg-slate-50'
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                period === p.id
+                  ? 'bg-[#E8EEE5] text-[#214E36]'
+                  : 'text-[#647067] hover:bg-[#F7F7F2]'
               }`}
             >
               {p.label}
@@ -81,53 +87,65 @@ export function LeaderboardPage() {
         />
       ) : (
         <>
-          {/* Top 3 Podium */}
           <div className="grid gap-4 md:grid-cols-3">
             {entries.slice(0, 3).map((e, index) => (
               <div
                 key={e.user_id}
-                className={`rounded-2xl border p-5 shadow-card ${
-                  index === 0 ? 'border-[#22C55E] bg-[#DCFCE7]/40' : 'border-emerald-900/10 bg-white'
+                className={`rounded-lg border bg-white p-5 ${
+                  index === 0 ? 'border-[#214E36]' : 'border-[#DFE5DE]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#166534] px-2.5 py-1 text-xs font-bold text-white">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium tabular-nums ${
+                      index === 0
+                        ? 'bg-[#214E36] text-white'
+                        : 'bg-[#E8EEE5] text-[#214E36]'
+                    }`}
+                  >
                     <Medal className="h-3.5 w-3.5" /> Rank #{index + 1}
                   </span>
-                  <span className="text-xs font-semibold text-[#64748B]">{e.city}</span>
+                  <span className="text-xs text-[#647067]">{e.city}</span>
                 </div>
-                <h3 className="mt-3 text-base font-extrabold text-[#1F2937]">{e.organisation_name}</h3>
-                <p className="text-xs text-[#64748B]">{e.organisation_type}</p>
-                <div className="mt-4 flex justify-between border-t border-slate-100 pt-3 text-xs font-bold">
-                  <span className="text-[#166534]">{e.total_kg_rescued} kg rescued</span>
-                  <span>{e.completed_donations} deliveries</span>
+                <h3 className="mt-3 text-base font-semibold text-[#202822]">{e.organisation_name}</h3>
+                <p className="text-xs text-[#647067]">{e.organisation_type}</p>
+                <div className="mt-4 flex justify-between border-t border-[#DFE5DE] pt-3 text-xs font-medium tabular-nums">
+                  <span className="text-[#214E36]">{e.total_kg_rescued} kg rescued</span>
+                  <span className="text-[#647067]">{e.completed_donations} deliveries</span>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Full Table */}
-          <div className="overflow-x-auto rounded-2xl border border-emerald-900/10 bg-white shadow-card">
+          <div className="overflow-x-auto rounded-lg border border-[#DFE5DE] bg-white">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 bg-[#FAFAF5] text-[#64748B]">
+              <thead className="border-b border-[#DFE5DE] bg-[#F7F7F2] text-[11px] font-medium uppercase tracking-wider text-[#647067]">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Rank</th>
-                  <th className="px-4 py-3 font-bold">Organisation</th>
-                  <th className="px-4 py-3 font-bold">Type</th>
-                  <th className="px-4 py-3 font-bold">Completed</th>
-                  <th className="px-4 py-3 font-bold">Verified kg Rescued</th>
-                  <th className="px-4 py-3 font-bold">Actual Meals Served</th>
+                  <th className="px-4 py-3">Rank</th>
+                  <th className="px-4 py-3">Organisation</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3 text-right">Completed</th>
+                  <th className="px-4 py-3 text-right">Verified kg Rescued</th>
+                  <th className="px-4 py-3 text-right">Actual Meals Served</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#DFE5DE] tabular-nums">
                 {entries.map((entry, idx) => (
-                  <tr key={entry.user_id}>
-                    <td className="px-4 py-3 font-extrabold text-[#166534]">#{idx + 1}</td>
-                    <td className="px-4 py-3 font-bold text-[#1F2937]">{entry.organisation_name}</td>
-                    <td className="px-4 py-3 text-[#64748B]">{entry.organisation_type}</td>
-                    <td className="px-4 py-3 font-semibold">{entry.completed_donations}</td>
-                    <td className="px-4 py-3 font-bold text-[#14532D]">{entry.total_kg_rescued} kg</td>
-                    <td className="px-4 py-3">{entry.actual_meals_served}</td>
+                  <tr key={entry.user_id} className="hover:bg-[#F7F7F2]/60">
+                    <td className="px-4 py-3 font-semibold text-[#214E36]">#{idx + 1}</td>
+                    <td className="px-4 py-3 font-medium text-[#202822]">
+                      {entry.organisation_name}
+                    </td>
+                    <td className="px-4 py-3 text-[#647067]">{entry.organisation_type}</td>
+                    <td className="px-4 py-3 text-right font-medium text-[#202822]">
+                      {entry.completed_donations}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-[#214E36]">
+                      {entry.total_kg_rescued} kg
+                    </td>
+                    <td className="px-4 py-3 text-right text-[#202822]">
+                      {entry.actual_meals_served}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -137,11 +155,11 @@ export function LeaderboardPage() {
       )}
 
       {user && achievements.all.length > 0 && (
-        <section className="rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-            <Award className="h-5 w-5 text-[#166534]" /> Your Sustainability Achievements
+        <section className="rounded-lg border border-[#DFE5DE] bg-white p-5">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[#202822]">
+            <Award className="h-4 w-4 text-[#214E36]" /> Your Sustainability Achievements
           </h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <p className="mt-1 text-xs text-[#647067]">
             Unlocked automatically from verified completed donations — never for merely posting listings.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -170,11 +188,13 @@ export function LeaderboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF5]">
+    <div className="min-h-screen bg-[#F7F7F2]">
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <h1 className="mb-2 text-3xl font-extrabold text-[#14532D]">Sustainability Leaderboard</h1>
-        <p className="mb-6 text-sm text-[#64748B]">
+        <h1 className="mb-1.5 text-2xl font-semibold tracking-tight text-[#202822] sm:text-3xl">
+          Sustainability Leaderboard
+        </h1>
+        <p className="mb-6 text-sm text-[#647067]">
           Recognising donors and NGOs with verified completed redistributions.
         </p>
         {content}
@@ -183,4 +203,3 @@ export function LeaderboardPage() {
     </div>
   );
 }
-

@@ -34,31 +34,41 @@ export function CollectorHistoryPage() {
           description="Completed rescues and verified meal counts will appear here."
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-emerald-900/10 bg-white shadow-card">
+        <div className="overflow-x-auto rounded-lg border border-[#DFE5DE] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-100 bg-[#FAFAF5] text-[#64748B]">
+            <thead className="border-b border-[#DFE5DE] bg-[#F7F7F2] text-[11px] font-medium uppercase tracking-wider text-[#647067]">
               <tr>
-                <th className="px-4 py-3 font-bold">Reference</th>
-                <th className="px-4 py-3 font-bold">Food Item</th>
-                <th className="px-4 py-3 font-bold">Donor</th>
-                <th className="px-4 py-3 font-bold">Status</th>
-                <th className="px-4 py-3 font-bold">Weight (kg)</th>
-                <th className="px-4 py-3 font-bold">Meals Served</th>
-                <th className="px-4 py-3 font-bold">Timestamp</th>
+                <th className="px-4 py-3">Reference</th>
+                <th className="px-4 py-3">Food Item</th>
+                <th className="px-4 py-3">Donor</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Weight (kg)</th>
+                <th className="px-4 py-3 text-right">Meals Served</th>
+                <th className="px-4 py-3">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#DFE5DE] tabular-nums">
               {collections.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-4 py-3 font-bold text-[#14532D]">{c.collection_reference}</td>
-                  <td className="px-4 py-3">{c.listing?.title || 'Surplus Donation'}</td>
-                  <td className="px-4 py-3">{c.donor_profile?.organisation_name || 'Donor'}</td>
-                  <td className="px-4 py-3 capitalize font-semibold">{c.status.replace('_', ' ')}</td>
-                  <td className="px-4 py-3">
+                <tr key={c.id} className="hover:bg-[#F7F7F2]/60">
+                  <td className="px-4 py-3 font-mono font-medium text-[#214E36]">
+                    {c.collection_reference}
+                  </td>
+                  <td className="px-4 py-3 font-medium text-[#202822]">
+                    {c.listing?.title || 'Surplus Donation'}
+                  </td>
+                  <td className="px-4 py-3 text-[#647067]">
+                    {c.donor_profile?.organisation_name || 'Donor'}
+                  </td>
+                  <td className="px-4 py-3 capitalize font-medium text-[#202822]">
+                    {c.status.replace('_', ' ')}
+                  </td>
+                  <td className="px-4 py-3 text-right text-[#202822]">
                     {c.actual_redistributed_weight_kg ?? c.actual_collected_weight_kg ?? '—'}
                   </td>
-                  <td className="px-4 py-3">{c.actual_meals_served ?? '—'}</td>
-                  <td className="px-4 py-3 text-[#64748B]">{formatLocalDateTime(c.created_at)}</td>
+                  <td className="px-4 py-3 text-right text-[#202822]">
+                    {c.actual_meals_served ?? '—'}
+                  </td>
+                  <td className="px-4 py-3 text-[#647067]">{formatLocalDateTime(c.created_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -137,96 +147,96 @@ export function CollectorProfilePage() {
       title="Collector Organisation & Capacity Profile"
       subtitle="Configure accepted food categories, dietary scope, and cold-chain readiness."
     >
-      <div className="mx-auto max-w-3xl rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
-        <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+      <div className="mx-auto max-w-3xl rounded-lg border border-[#DFE5DE] bg-white p-6">
+        <div className="mb-5 flex items-center justify-between border-b border-[#DFE5DE] pb-4">
           <div>
-            <p className="text-sm font-bold text-[#1F2937]">{profile?.organisation_name}</p>
-            <p className="text-xs text-[#64748B]">
-              {profile?.organisation_type} • Reg: {profile?.registration_details || 'Not provided'}
+            <p className="text-sm font-semibold text-[#202822]">{profile?.organisation_name}</p>
+            <p className="text-xs text-[#647067] tabular-nums">
+              {profile?.organisation_type} · Reg: {profile?.registration_details || 'Not provided'}
             </p>
           </div>
           {profile && <VerificationBadge status={profile.verification_status} />}
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold">Organisation Name</label>
+              <label className="block text-xs font-medium text-[#202822]">Organisation Name</label>
               <input
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Phone Number</label>
+              <label className="block text-xs font-medium text-[#202822]">Phone Number</label>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold">Address</label>
+            <label className="block text-xs font-medium text-[#202822]">Address</label>
             <input
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="input-field mt-1.5"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-bold">Daily Requirement (kg)</label>
+              <label className="block text-xs font-medium text-[#202822]">Daily Requirement (kg)</label>
               <input
                 type="number"
                 value={dailyNeed}
                 onChange={(e) => setDailyNeed(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Max Capacity (kg)</label>
+              <label className="block text-xs font-medium text-[#202822]">Max Capacity (kg)</label>
               <input
                 type="number"
                 value={maxCap}
                 onChange={(e) => setMaxCap(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold">Operating Hours</label>
+              <label className="block text-xs font-medium text-[#202822]">Operating Hours</label>
               <input
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="input-field mt-1.5 tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold">Storage Capabilities</label>
+            <label className="block text-xs font-medium text-[#202822]">Storage Capabilities</label>
             <input
               value={storage}
               onChange={(e) => setStorage(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="input-field mt-1.5"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-[#1F2937]">
+          <label className="flex items-center gap-2 text-xs font-medium text-[#202822]">
             <input
               type="checkbox"
               checked={refrigeration}
               onChange={(e) => setRefrigeration(e.target.checked)}
-              className="h-4 w-4 accent-[#166534]"
+              className="h-4 w-4 rounded border-[#DFE5DE] accent-[#214E36]"
             />
             Refrigeration / Cold-chain storage available
           </label>
 
           <div>
-            <p className="text-xs font-bold">Accepted Categories</p>
+            <p className="text-xs font-medium text-[#202822]">Accepted Categories</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((cat) => (
                 <button
@@ -237,10 +247,10 @@ export function CollectorProfilePage() {
                       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
                     )
                   }
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                     cats.includes(cat)
-                      ? 'border-[#166534] bg-[#166534] text-white'
-                      : 'border-slate-200 text-[#64748B]'
+                      ? 'border-[#214E36] bg-[#214E36] text-white'
+                      : 'border-[#DFE5DE] bg-white text-[#647067] hover:bg-[#F7F7F2]'
                   }`}
                 >
                   {CATEGORY_LABELS[cat]}
@@ -250,7 +260,7 @@ export function CollectorProfilePage() {
           </div>
 
           <div>
-            <p className="text-xs font-bold">Accepted Dietary Types</p>
+            <p className="text-xs font-medium text-[#202822]">Accepted Dietary Types</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {(Object.keys(DIETARY_LABELS) as DietaryType[]).map((d) => (
                 <button
@@ -261,10 +271,10 @@ export function CollectorProfilePage() {
                       prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]
                     )
                   }
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                     diets.includes(d)
-                      ? 'border-[#166534] bg-[#166534] text-white'
-                      : 'border-slate-200 text-[#64748B]'
+                      ? 'border-[#214E36] bg-[#214E36] text-white'
+                      : 'border-[#DFE5DE] bg-white text-[#647067] hover:bg-[#F7F7F2]'
                   }`}
                 >
                   {DIETARY_LABELS[d]}
@@ -273,11 +283,7 @@ export function CollectorProfilePage() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-[#166534] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
-          >
+          <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Saving...' : 'Save Preferences'}
           </button>
         </form>
@@ -285,4 +291,3 @@ export function CollectorProfilePage() {
     </DashboardLayout>
   );
 }
-

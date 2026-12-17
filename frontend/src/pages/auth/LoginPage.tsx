@@ -57,26 +57,28 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAF5] px-4 py-12">
-      <div className="w-full max-w-md rounded-3xl border border-emerald-900/10 bg-white p-8 shadow-elevated">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F7F2] px-4 py-12">
+      <div className="w-full max-w-md rounded-lg border border-[#DFE5DE] bg-white p-7 sm:p-8">
         <Link to="/" className="inline-block">
           <AnnaSetuLogo />
         </Link>
 
-        <h1 className="mt-6 text-2xl font-extrabold text-[#1F2937]">Sign in to AnnaSetu</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-[#202822]">
+          Sign in to AnnaSetu
+        </h1>
+        <p className="mt-1 text-sm text-[#647067]">
           Access your donor or collector redistribution portal.
         </p>
 
         {isMockMode && (
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <div className="mt-4 rounded-md border border-[#F3D79A] bg-[#FEF3C7]/60 px-3 py-2 text-xs text-[#92400E]">
             Running in Local Mock Mode. Use the demo buttons below for instant access.
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#1F2937]" htmlFor="login-email">
+            <label className="block text-xs font-medium text-[#202822]" htmlFor="login-email">
               Email Address
             </label>
             <input
@@ -84,18 +86,18 @@ export function LoginPage() {
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#DCFCE7]"
+              className="input-field mt-1.5"
               placeholder="you@organisation.org"
             />
-            {errors.email && <p className="mt-1 text-xs text-[#DC2626]">{errors.email.message}</p>}
+            {errors.email && <p className="mt-1 text-xs text-[#B42318]">{errors.email.message}</p>}
           </div>
 
           <div>
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-[#1F2937]" htmlFor="login-password">
+              <label className="block text-xs font-medium text-[#202822]" htmlFor="login-password">
                 Password
               </label>
-              <Link to="/forgot-password" className="text-xs font-semibold text-[#166534] hover:underline">
+              <Link to="/forgot-password" className="text-xs font-medium text-[#214E36] hover:underline">
                 Forgot password?
               </Link>
             </div>
@@ -104,26 +106,26 @@ export function LoginPage() {
               type="password"
               autoComplete="current-password"
               {...register('password')}
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#166534] focus:ring-2 focus:ring-[#DCFCE7]"
+              className="input-field mt-1.5"
               placeholder="••••••••"
             />
             {errors.password && (
-              <p className="mt-1 text-xs text-[#DC2626]">{errors.password.message}</p>
+              <p className="mt-1 text-xs text-[#B42318]">{errors.password.message}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#166534] px-4 py-3 text-sm font-bold text-white hover:bg-[#14532D] disabled:opacity-60"
+            className="btn-primary w-full py-2.5 text-sm"
           >
             {submitting ? 'Signing in...' : 'Sign In'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <div className="mt-6 border-t border-slate-100 pt-5">
-          <p className="text-center text-xs font-bold uppercase tracking-wider text-[#64748B]">
+        <div className="mt-6 border-t border-[#DFE5DE] pt-5">
+          <p className="text-center text-[11px] font-medium uppercase tracking-wider text-[#647067]">
             Isolated Hackathon Demo Accounts
           </p>
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -131,7 +133,7 @@ export function LoginPage() {
               type="button"
               disabled={submitting}
               onClick={() => handleDemoLogin('donor')}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#166534]/25 bg-[#DCFCE7]/60 px-3 py-2.5 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7]"
+              className="btn-secondary justify-center text-xs text-[#214E36]"
             >
               <Building2 className="h-4 w-4" />
               Login as Demo Donor
@@ -140,7 +142,7 @@ export function LoginPage() {
               type="button"
               disabled={submitting}
               onClick={() => handleDemoLogin('collector')}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#166534]/25 bg-[#DCFCE7]/60 px-3 py-2.5 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7]"
+              className="btn-secondary justify-center text-xs text-[#214E36]"
             >
               <HeartHandshake className="h-4 w-4" />
               Login as Demo Collector
@@ -148,9 +150,9 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-[#64748B]">
+        <p className="mt-6 text-center text-xs text-[#647067]">
           New to AnnaSetu?{' '}
-          <Link to="/signup" className="font-bold text-[#166534] hover:underline">
+          <Link to="/signup" className="font-medium text-[#214E36] hover:underline">
             Create an account
           </Link>
         </p>

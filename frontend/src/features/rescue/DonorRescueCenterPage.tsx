@@ -56,24 +56,24 @@ export function DonorRescueCenterPage() {
         <LoadingSkeleton rows={3} />
       ) : (
         <div className="space-y-6">
-          <section className="rounded-2xl border border-red-200 bg-red-50/40 p-5">
-            <h2 className="flex items-center gap-2 text-base font-extrabold text-[#DC2626]">
-              <Flame className="h-5 w-5" /> Active &amp; Historical SOS Rescue Events ({events.length})
+          <section className="rounded-lg border border-[#F5C6C2] bg-[#FDF2F2]/60 p-5">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[#B42318]">
+              <Flame className="h-4 w-4" /> Active &amp; Historical SOS Rescue Events ({events.length})
             </h2>
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-2.5">
               {events.length === 0 ? (
-                <p className="text-xs text-[#64748B]">No SOS rescue events activated yet.</p>
+                <p className="text-xs text-[#647067]">No SOS rescue events activated yet.</p>
               ) : (
                 events.map((ev) => (
-                  <div key={ev.id} className="rounded-xl border border-red-200 bg-white p-4 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#F5C6C2] bg-white p-4 text-xs">
                     <div>
-                      <p className="font-bold text-[#1F2937]">{ev.listing_title || ev.listing_id}</p>
-                      <p className="text-[#64748B]">
-                        {ev.reason} • Latest feasible pickup: {formatLocalDateTime(ev.latest_feasible_pickup_at)}
+                      <p className="font-semibold text-[#202822]">{ev.listing_title || ev.listing_id}</p>
+                      <p className="text-[#647067] tabular-nums">
+                        {ev.reason} · Latest feasible pickup: {formatLocalDateTime(ev.latest_feasible_pickup_at)}
                       </p>
                     </div>
-                    <span className="rounded-full bg-red-100 px-3 py-1 font-bold uppercase text-[#DC2626]">
-                      {ev.status} • Tier {ev.escalation_level}
+                    <span className="rounded-md border border-[#F5C6C2] bg-[#FDF2F2] px-2.5 py-1 text-xs font-medium uppercase tabular-nums text-[#B42318]">
+                      {ev.status} · Tier {ev.escalation_level}
                     </span>
                   </div>
                 ))
@@ -81,35 +81,45 @@ export function DonorRescueCenterPage() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-            <h2 className="text-base font-bold text-[#1F2937]">Eligible Available Listings</h2>
-            <div className="mt-4 space-y-3">
+          <section className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+            <div className="border-b border-[#DFE5DE] px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-[#202822]">Eligible Available Listings</h2>
+            </div>
+            <div className="p-5">
               {listings.length === 0 ? (
                 <EmptyState title="No active listings available" description="Available listings appear here for optional SOS escalation." />
               ) : (
-                listings.map((item) => {
-                  const alreadySos = events.some((e) => e.listing_id === item.id && e.status === 'active');
-                  return (
-                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
-                      <div>
-                        <p className="text-sm font-bold text-[#1F2937]">{item.title}</p>
-                        <div className="mt-1 flex items-center gap-3">
-                          <span className="text-xs text-[#64748B]">{item.quantity} {item.unit}</span>
-                          <ExpiryCountdown safeConsumeBy={item.safe_consume_by} />
+                <div className="divide-y divide-[#DFE5DE] rounded-md border border-[#DFE5DE]">
+                  {listings.map((item) => {
+                    const alreadySos = events.some((e) => e.listing_id === item.id && e.status === 'active');
+                    return (
+                      <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                        <div>
+                          <p className="text-sm font-semibold text-[#202822]">{item.title}</p>
+                          <div className="mt-1 flex items-center gap-3">
+                            <span className="text-xs tabular-nums text-[#647067]">
+                              {item.quantity} {item.unit}
+                            </span>
+                            <ExpiryCountdown safeConsumeBy={item.safe_consume_by} />
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          disabled={alreadySos}
+                          onClick={() => handleActivateSos(item)}
+                          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition-colors ${
+                            alreadySos
+                              ? 'border border-[#DFE5DE] bg-[#F7F7F2] text-[#647067] cursor-not-allowed'
+                              : 'bg-[#B42318] text-white hover:bg-[#991B1B]'
+                          }`}
+                        >
+                          {alreadySos ? <AlertTriangle className="h-3.5 w-3.5" /> : <Radio className="h-3.5 w-3.5" />}
+                          {alreadySos ? 'SOS Active' : 'Activate SOS Rescue'}
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        disabled={alreadySos}
-                        onClick={() => handleActivateSos(item)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#DC2626] px-4 py-2 text-xs font-bold text-white hover:bg-red-700 disabled:bg-slate-300"
-                      >
-                        {alreadySos ? <AlertTriangle className="h-4 w-4" /> : <Radio className="h-4 w-4" />}
-                        {alreadySos ? 'SOS Active' : 'Activate SOS Rescue'}
-                      </button>
-                    </div>
-                  );
-                })
+                    );
+                  })}
+                </div>
               )}
             </div>
           </section>

@@ -91,9 +91,9 @@ export function DonorAllocationPage() {
           <button
             type="button"
             onClick={handleGeneratePlan}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white"
+            className="btn-primary text-xs"
           >
-            <Sparkles className="h-4 w-4" /> Generate Optimal Split Plan
+            <Sparkles className="h-3.5 w-3.5" /> Generate Optimal Split Plan
           </button>
         ) : undefined
       }
@@ -105,101 +105,146 @@ export function DonorAllocationPage() {
       ) : (
         <div className="space-y-6">
           {lastApproval && (
-            <div className="rounded-2xl border border-[#22C55E] bg-[#DCFCE7] p-4 text-xs text-[#14532D]">
-              <div className="flex items-center gap-2 font-extrabold">
-                <KeyRound className="h-4 w-4" /> Partial Allocation Locked — {lastApproval.ref}
+            <div className="rounded-lg border border-[#214E36]/30 bg-[#E8EEE5] p-4 text-xs text-[#202822]">
+              <div className="flex items-center gap-2 font-semibold text-[#214E36] tabular-nums">
+                <KeyRound className="h-4 w-4" /> Partial allocation locked — {lastApproval.ref}
               </div>
-              <p className="mt-1">One-Time Pickup Code: <strong>{lastApproval.code}</strong></p>
+              <p className="mt-1 text-[#647067]">
+                One-time pickup code:{' '}
+                <strong className="font-mono text-sm font-semibold tabular-nums text-[#202822]">
+                  {lastApproval.code}
+                </strong>
+              </p>
             </div>
           )}
 
           {/* Utilisation Bar */}
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card">
+          <div className="rounded-lg border border-[#DFE5DE] bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-extrabold text-[#1F2937]">{listing.title}</h2>
-                <p className="text-xs text-[#64748B]">
-                  Total: {summary.total_quantity} {summary.unit} • Remaining:{' '}
-                  <strong className="text-[#166534]">{summary.remaining_quantity} {summary.unit}</strong>
+                <h2 className="text-base font-semibold text-[#202822]">{listing.title}</h2>
+                <p className="text-xs text-[#647067] tabular-nums">
+                  Total: {summary.total_quantity} {summary.unit} · Remaining:{' '}
+                  <strong className="font-semibold text-[#214E36]">
+                    {summary.remaining_quantity} {summary.unit}
+                  </strong>
                 </p>
               </div>
-              <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-extrabold text-[#14532D]">
+              <span className="rounded-md bg-[#E8EEE5] px-2.5 py-1 text-xs font-medium tabular-nums text-[#214E36]">
                 Allocation Utilisation: {pct}%
               </span>
             </div>
-            <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-[#22C55E] transition-all" style={{ width: `${pct}%` }} />
+            <div className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E8EEE5]">
+              <div
+                className="h-full rounded-full bg-[#214E36] transition-all"
+                style={{ width: `${pct}%` }}
+              />
             </div>
           </div>
 
           {plan && (
-            <div className="rounded-2xl border border-[#22C55E]/40 bg-[#DCFCE7]/30 p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-sm font-extrabold text-[#14532D]">
-                  <Layers className="h-4 w-4" /> Recommended Allocation Plan ({plan.utilisation_percent}%)
+            <div className="space-y-3 rounded-lg border border-[#214E36]/25 bg-[#E8EEE5]/40 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#202822] tabular-nums">
+                  <Layers className="h-4 w-4 text-[#214E36]" /> Recommended Allocation Plan (
+                  {plan.utilisation_percent}%)
                 </h3>
-                <span className="text-[11px] font-semibold text-[#64748B]">{plan.solver_used}</span>
+                <span className="text-[11px] font-medium text-[#647067]">{plan.solver_used}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 {plan.allocations.map((a) => (
-                  <div key={a.collector_id} className="rounded-xl border border-emerald-900/10 bg-white p-3.5 text-xs">
-                    <p className="font-bold text-[#1F2937]">{a.organisation_name}</p>
-                    <p className="mt-1 text-base font-extrabold text-[#166534]">
+                  <div
+                    key={a.collector_id}
+                    className="rounded-lg border border-[#DFE5DE] bg-white p-3.5 text-xs"
+                  >
+                    <p className="font-semibold text-[#202822]">{a.organisation_name}</p>
+                    <p className="mt-1 text-base font-semibold tabular-nums text-[#214E36]">
                       {a.allocated_quantity} {a.unit}
                     </p>
-                    <p className="mt-1 text-[11px] text-[#64748B]">{a.reasons[0]}</p>
+                    <p className="mt-1 text-[11px] text-[#647067]">{a.reasons[0]}</p>
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#647067]">
                 Recommendation only — NGOs must submit partial requests and receive donor approval.
               </p>
             </div>
           )}
 
           {/* Partial Requests & Approved Allocations */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-3">
-              <h3 className="text-base font-bold text-[#1F2937]">Incoming Partial Requests ({requests.length})</h3>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <section className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+              <div className="border-b border-[#DFE5DE] px-5 py-3.5">
+                <h3 className="text-sm font-semibold text-[#202822] tabular-nums">
+                  Incoming Partial Requests ({requests.length})
+                </h3>
+              </div>
               {requests.length === 0 ? (
-                <EmptyState title="No partial requests yet" description="Collectors can claim quantities above the minimum threshold." />
+                <div className="p-5">
+                  <EmptyState
+                    title="No partial requests yet"
+                    description="Collectors can claim quantities above the minimum threshold."
+                  />
+                </div>
               ) : (
-                requests.map((req) => (
-                  <div key={req.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-4 text-xs">
-                    <div>
-                      <p className="font-bold text-[#1F2937]">{req.collector_name}</p>
-                      <p className="text-[#166534] font-semibold">
-                        Requested: {req.requested_quantity} {req.unit} • Status: {req.status}
-                      </p>
+                <div className="divide-y divide-[#DFE5DE]">
+                  {requests.map((req) => (
+                    <div key={req.id} className="flex items-center justify-between gap-3 p-4 text-xs">
+                      <div>
+                        <p className="font-semibold text-[#202822]">{req.collector_name}</p>
+                        <p className="mt-0.5 font-medium tabular-nums text-[#647067]">
+                          Requested: {req.requested_quantity} {req.unit} · Status:{' '}
+                          <span className="capitalize text-[#202822]">{req.status}</span>
+                        </p>
+                      </div>
+                      {req.status === 'pending' && (
+                        <button
+                          type="button"
+                          onClick={() => handleApprovePartial(req.id)}
+                          className="btn-primary text-xs"
+                        >
+                          Approve Split
+                        </button>
+                      )}
                     </div>
-                    {req.status === 'pending' && (
-                      <button
-                        type="button"
-                        onClick={() => handleApprovePartial(req.id)}
-                        className="rounded-xl bg-[#166534] px-3.5 py-2 font-bold text-white"
-                      >
-                        Approve Split
-                      </button>
-                    )}
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </section>
 
-            <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card space-y-3">
-              <h3 className="text-base font-bold text-[#1F2937]">Approved Allocations ({allocations.length})</h3>
+            <section className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+              <div className="border-b border-[#DFE5DE] px-5 py-3.5">
+                <h3 className="text-sm font-semibold text-[#202822] tabular-nums">
+                  Approved Allocations ({allocations.length})
+                </h3>
+              </div>
               {allocations.length === 0 ? (
-                <EmptyState title="No approved allocations yet" description="Approved partial reservations appear here with passport links." />
+                <div className="p-5">
+                  <EmptyState
+                    title="No approved allocations yet"
+                    description="Approved partial reservations appear here with passport links."
+                  />
+                </div>
               ) : (
-                allocations.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-slate-200 bg-[#FAFAF5] p-4 text-xs flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-[#1F2937]">{a.collector_name} — {a.allocated_quantity} {a.unit}</p>
-                      <p className="text-[#64748B]">Ref: {a.collection_reference} • Status: {a.status}</p>
+                <div className="divide-y divide-[#DFE5DE]">
+                  {allocations.map((a) => (
+                    <div
+                      key={a.id}
+                      className="flex items-center justify-between p-4 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-[#202822] tabular-nums">
+                          {a.collector_name} — {a.allocated_quantity} {a.unit}
+                        </p>
+                        <p className="mt-0.5 tabular-nums text-[#647067]">
+                          Ref: <span className="font-mono">{a.collection_reference}</span> · Status:{' '}
+                          <span className="capitalize">{a.status}</span>
+                        </p>
+                      </div>
+                      <CheckCircle2 className="h-4 w-4 text-[#214E36]" />
                     </div>
-                    <CheckCircle2 className="h-4 w-4 text-[#166534]" />
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </section>
           </div>

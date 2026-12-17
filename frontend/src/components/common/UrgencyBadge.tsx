@@ -8,22 +8,22 @@ const URGENCY_META: Record<
 > = {
   normal: {
     label: 'Normal (>3h)',
-    cls: 'bg-emerald-50 text-[#166534] border-emerald-200',
+    cls: 'bg-[#E8EEE5] text-[#214E36] border-[#C8D7C4]',
     Icon: Clock,
   },
   priority: {
-    label: 'Priority (1-3h)',
-    cls: 'bg-amber-50 text-amber-800 border-amber-300',
+    label: 'Priority (1–3h)',
+    cls: 'bg-[#FEF3C7] text-[#B45309] border-[#F3D79A]',
     Icon: AlertTriangle,
   },
   urgent: {
     label: 'Urgent (<1h)',
-    cls: 'bg-red-50 text-[#DC2626] border-red-300',
+    cls: 'bg-[#FEE4E2] text-[#B42318] border-[#F5C6C2]',
     Icon: Flame,
   },
   expired: {
     label: 'Expired',
-    cls: 'bg-slate-200 text-slate-700 border-slate-300',
+    cls: 'bg-[#F7F7F2] text-[#647067] border-[#DFE5DE]',
     Icon: ShieldAlert,
   },
 };
@@ -41,11 +41,10 @@ export function UrgencyBadge({
   return (
     <span
       title="Operational prioritisation indicator only — not an independent food safety certification."
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.cls}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums ${meta.cls}`}
     >
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-3 w-3 shrink-0" />
       {meta.label}
     </span>
   );
 }
-

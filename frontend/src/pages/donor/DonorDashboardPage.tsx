@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  CheckCircle2,
-  Clock,
-  Flame,
-  Inbox,
-  Leaf,
-  PackagePlus,
-  Utensils,
-} from 'lucide-react';
+import { Clock, Inbox, PackagePlus } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -23,7 +15,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/data/dataService';
 import type { Achievement, CollectionRecord, CollectionRequest, FoodListing } from '@/types/domain';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
-import { StatCard } from '@/components/common/StatCard';
 import { EmptyState, LoadingSkeleton } from '@/components/common/StatesAndDialogs';
 import { FoodCard } from '@/components/food/FoodComponents';
 import { UrgencyBadge } from '@/components/common/UrgencyBadge';
@@ -97,7 +88,6 @@ export function DonorDashboardPage() {
     return u === 'urgent' || u === 'priority';
   });
 
-  // Chart data by category for donor's completed + active listings
   const chartData = ['cooked_meals', 'bakery', 'fruits_vegetables', 'packaged_food', 'dairy'].map(
     (cat) => ({
       name: cat.replace('_', ' '),
@@ -109,15 +99,12 @@ export function DonorDashboardPage() {
 
   return (
     <DashboardLayout
-      title={`Welcome, ${profile?.organisation_name || 'Donor'}`}
-      subtitle="Manage surplus listings, approve collection requests, and track verified sustainability impact."
+      title={profile?.organisation_name || 'Donor Operations'}
+      subtitle="Manage active surplus listings, review collection requests, and confirm handovers."
       actions={
-        <Link
-          to="/donor/post-surplus"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#166534] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
-        >
+        <Link to="/donor/post-surplus" className="btn-primary px-3.5 py-2 text-xs">
           <PackagePlus className="h-4 w-4" />
-          Post Surplus Food
+          Post surplus food
         </Link>
       }
     >
@@ -125,145 +112,193 @@ export function DonorDashboardPage() {
         <LoadingSkeleton rows={4} />
       ) : (
         <div className="space-y-6">
-          {/* Stat Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total Listings" value={listings.length} subtext={`${activeListings.length} active now`} icon={Utensils} />
-            <StatCard
-              label="Pending Requests"
-              value={pendingRequests.length}
-              subtext={`${approvedCollections.length} awaiting pickup`}
-              icon={Inbox}
-              accent="amber"
-            />
-            <StatCard
-              label="Completed Donations"
-              value={completedCollections.length}
-              subtext={`${actualMeals} actual meals served`}
-              icon={CheckCircle2}
-            />
-            <StatCard
-              label="Verified Food Rescued"
-              value={`${rescuedKg.toFixed(1)} kg`}
-              subtext={`~${impactEst.illustrativeCo2eAvoidedKg} kg CO₂e avoided (illustrative)`}
-              icon={Leaf}
-            />
+          {/* Compact Divided Metrics Strip */}
+          <div className="grid divide-y divide-[#DFE5DE] rounded-lg border border-[#DFE5DE] bg-white shadow-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Active listings</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#202822] tabular-nums">
+                {activeListings.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">{listings.length} total posted</p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Pending requests</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#B45309] tabular-nums">
+                {pendingRequests.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
+                {approvedCollections.length} awaiting pickup
+              </p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Completed donations</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#202822] tabular-nums">
+                {completedCollections.length}
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">{actualMeals} actual meals served</p>
+            </div>
+            <div className="p-4">
+              <p className="text-xs font-medium text-[#647067]">Verified food rescued</p>
+              <p className="mt-1 text-[28px] font-semibold leading-tight text-[#214E36] tabular-nums">
+                {rescuedKg.toFixed(1)} kg
+              </p>
+              <p className="mt-0.5 text-xs text-[#647067] tabular-nums">
+                ~{impactEst.illustrativeCo2eAvoidedKg} kg CO₂e avoided
+              </p>
+            </div>
           </div>
 
-          {/* Urgent Listings & Incoming Requests */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-                  <Inbox className="h-4 w-4 text-[#166534]" />
-                  Incoming Collection Requests
+          {/* Pending Collection Requests Table + Urgent Expirations */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <section className="min-w-0 rounded-lg border border-[#DFE5DE] bg-white shadow-card lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE5DE] px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-[#202822]">
+                  Pending collection requests
                 </h2>
-                <Link to="/donor/requests" className="text-xs font-bold text-[#166534] hover:underline">
-                  Manage all
+                <Link to="/donor/requests" className="text-xs font-medium text-[#214E36] hover:underline">
+                  Review collection requests →
                 </Link>
               </div>
 
-              <div className="mt-4 space-y-3">
+              <div className="p-4">
                 {pendingRequests.length === 0 ? (
                   <EmptyState
                     title="No pending requests"
-                    description="Incoming NGO and food bank collection requests will appear here."
+                    description="Incoming NGO and shelter collection requests appear here."
+                    icon={Inbox}
                   />
                 ) : (
-                  pendingRequests.slice(0, 4).map((req) => (
-                    <div
-                      key={req.id}
-                      className="rounded-xl border border-slate-200 bg-[#FAFAF5] p-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-bold text-[#1F2937]">
+                  <div className="divide-y divide-[#DFE5DE]">
+                    {pendingRequests.slice(0, 5).map((req) => (
+                      <div
+                        key={req.id}
+                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-[#202822]">
                             {req.collector_profile?.organisation_name || 'Collector Organisation'}
                           </p>
-                          <p className="text-xs text-[#64748B]">
-                            For: <strong>{req.listing?.title}</strong>
-                          </p>
-                          <p className="mt-1 text-xs text-[#64748B]">
-                            Requested pickup: {formatLocalDateTime(req.requested_pickup_at)}
+                          <p className="text-xs text-[#647067]">
+                            {req.listing?.title} •{' '}
+                            <span className="tabular-nums">
+                              Pickup {formatLocalDateTime(req.requested_pickup_at)}
+                            </span>
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleQuickApprove(req.id)}
-                          className="rounded-xl bg-[#166534] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
+                          className="btn-primary px-3 py-1.5 text-xs"
                         >
-                          Approve &amp; Lock
+                          Approve &amp; lock
                         </button>
                       </div>
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </div>
             </section>
 
-            <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-                  <Flame className="h-4 w-4 text-[#DC2626]" />
-                  Urgent &amp; Priority Food Listings
+            <section className="min-w-0 rounded-lg border border-[#DFE5DE] bg-white shadow-card lg:col-span-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFE5DE] px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-[#202822]">
+                  Time-sensitive listings
                 </h2>
-                <Link to="/donor/listings" className="text-xs font-bold text-[#166534] hover:underline">
-                  View all
+                <Link to="/donor/listings" className="text-xs font-medium text-[#214E36] hover:underline">
+                  All listings →
                 </Link>
               </div>
-              <div className="mt-4 space-y-3">
+              <div className="p-4">
                 {urgentListings.length === 0 ? (
                   <EmptyState
-                    title="No urgent expirations"
-                    description="Active listings nearing their safe-consume-by window appear here."
+                    title="No urgent deadlines"
+                    description="Listings within 3 hours of safe-consume-by appear here."
                     icon={Clock}
                   />
                 ) : (
-                  urgentListings.slice(0, 4).map((l) => (
-                    <Link
-                      key={l.id}
-                      to={`/donor/listings/${l.id}`}
-                      className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 hover:bg-amber-50"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-[#1F2937]">{l.title}</p>
-                        <p className="text-xs text-[#64748B]">
-                          {l.quantity} {l.unit} • {l.request_count ?? 0} request(s)
-                        </p>
-                      </div>
-                      <UrgencyBadge safeConsumeBy={l.safe_consume_by} />
-                    </Link>
-                  ))
+                  <div className="divide-y divide-[#DFE5DE]">
+                    {urgentListings.slice(0, 5).map((l) => (
+                      <Link
+                        key={l.id}
+                        to={`/donor/listings/${l.id}`}
+                        className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 hover:bg-[#F7F7F2]/60"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-[#202822]">{l.title}</p>
+                          <p className="text-xs text-[#647067] tabular-nums">
+                            {l.quantity} {l.unit} • {l.request_count ?? 0} request(s)
+                          </p>
+                        </div>
+                        <UrgencyBadge safeConsumeBy={l.safe_consume_by} />
+                      </Link>
+                    ))}
+                  </div>
                 )}
               </div>
             </section>
           </div>
 
-          {/* Chart & Achievements */}
+          {/* Upcoming Handovers (when reserved) */}
+          {approvedCollections.length > 0 && (
+            <section className="rounded-lg border border-[#DFE5DE] bg-white shadow-card">
+              <div className="flex items-center justify-between border-b border-[#DFE5DE] px-5 py-3">
+                <h2 className="text-sm font-semibold text-[#202822]">Upcoming scheduled pickups</h2>
+                <Link to="/donor/requests" className="text-xs font-medium text-[#214E36] hover:underline">
+                  View active pickups →
+                </Link>
+              </div>
+              <div className="divide-y divide-[#DFE5DE] px-5">
+                {approvedCollections.slice(0, 4).map((col) => (
+                  <Link
+                    key={col.id}
+                    to={`/donor/listings/${col.listing_id}`}
+                    className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs hover:bg-[#F7F7F2]/60"
+                  >
+                    <div>
+                      <span className="font-semibold text-[#202822]">
+                        {col.listing?.title || col.collection_reference}
+                      </span>{' '}
+                      <span className="text-[#647067]">
+                        • Collector: {col.collector_profile?.organisation_name || 'Assigned NGO'}
+                      </span>
+                    </div>
+                    <span className="font-medium text-[#214E36] tabular-nums">
+                      Ref: {col.collection_reference}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Category Weight Breakdown & Verified Achievements */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <section className="lg:col-span-7 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <h2 className="text-base font-bold text-[#1F2937]">Listed Weight by Food Category (kg)</h2>
-              <p className="text-xs text-[#64748B]">
-                Only listings with specified kilogram weight are plotted.
+            <section className="rounded-lg border border-[#DFE5DE] bg-white p-5 shadow-card lg:col-span-7">
+              <h2 className="text-sm font-semibold text-[#202822]">
+                Listed weight by category (kg)
+              </h2>
+              <p className="text-xs text-[#647067]">
+                Calculated only from listings with supplied kilogram weight.
               </p>
-              <div className="mt-4 h-64 w-full">
+              <div className="mt-4 h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#DFE5DE" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#647067' }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: '#647067' }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Bar dataKey="kg" fill="#166534" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="kg" fill="#214E36" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </section>
 
-            <section className="lg:col-span-5 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-              <h2 className="text-base font-bold text-[#1F2937]">Achievement Badges</h2>
-              <p className="text-xs text-[#64748B]">
-                Earned strictly from verified completed redistributions.
+            <section className="rounded-lg border border-[#DFE5DE] bg-white p-5 shadow-card lg:col-span-5">
+              <h2 className="text-sm font-semibold text-[#202822]">Recognition milestones</h2>
+              <p className="text-xs text-[#647067]">
+                Awarded from verified completed redistributions.
               </p>
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 space-y-2.5">
                 {achievements.all.slice(0, 4).map((ach) => (
                   <AchievementBadge
                     key={ach.id}
@@ -275,29 +310,26 @@ export function DonorDashboardPage() {
             </section>
           </div>
 
-          {/* Recent Listings */}
+          {/* Recent Surplus Listings */}
           <section>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#1F2937]">Recent Surplus Listings</h2>
-              <Link to="/donor/listings" className="text-xs font-bold text-[#166534] hover:underline">
-                See all listings →
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-[#202822]">Recent food listings</h2>
+              <Link to="/donor/listings" className="text-xs font-medium text-[#214E36] hover:underline">
+                View all listings →
               </Link>
             </div>
             {listings.length === 0 ? (
               <EmptyState
                 title="No surplus food posted yet"
-                description="Publish your first validated surplus listing so nearby NGOs can collect it."
+                description="Post your first validated listing so nearby organisations can collect it."
                 action={
-                  <Link
-                    to="/donor/post-surplus"
-                    className="rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white"
-                  >
-                    Post Surplus Food
+                  <Link to="/donor/post-surplus" className="btn-primary text-xs">
+                    Post surplus food
                   </Link>
                 }
               />
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {listings.slice(0, 3).map((l) => (
                   <FoodCard key={l.id} listing={l} portalRole="donor" />
                 ))}
@@ -309,4 +341,3 @@ export function DonorDashboardPage() {
     </DashboardLayout>
   );
 }
-

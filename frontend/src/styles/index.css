@@ -4,18 +4,53 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #FAFAF5;
-    color: #1F2937;
+    background-color: #F7F7F2;
+    color: #202822;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-lg border border-[#DFE5DE] bg-white shadow-card;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#214E36] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#183B28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214E36] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#DFE5DE] bg-white px-4 py-2 text-sm font-medium text-[#202822] transition-colors hover:bg-[#F7F7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#214E36] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-destructive {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-[#F5C6C2] bg-[#FDF2F2] px-4 py-2 text-sm font-medium text-[#B42318] transition-colors hover:bg-[#FCE8E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B42318] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-lg border border-[#DFE5DE] bg-white px-3 py-2 text-sm text-[#202822] placeholder:text-[#647067]/70 focus:border-[#214E36] focus:outline-none focus:ring-2 focus:ring-[#214E36]/15;
   }
 }
 
 .leaflet-container {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   z-index: 1;
 }
-

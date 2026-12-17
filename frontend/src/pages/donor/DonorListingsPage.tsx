@@ -56,34 +56,31 @@ export function DonorListingsPage() {
 
   return (
     <DashboardLayout
-      title="My Food Listings"
-      subtitle="Search, filter, edit eligible drafts, and monitor expiry countdowns."
+      title="Food Listings"
+      subtitle="Search, filter, edit drafts or available donations, and monitor expiry windows."
       actions={
-        <Link
-          to="/donor/post-surplus"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#166534] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
-        >
+        <Link to="/donor/post-surplus" className="btn-primary px-3.5 py-2 text-xs">
           <PackagePlus className="h-4 w-4" />
-          New Listing
+          Post surplus food
         </Link>
       }
     >
-      <div className="mb-6 grid gap-3 rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card sm:grid-cols-3">
+      <div className="mb-5 grid gap-3 rounded-lg border border-[#DFE5DE] bg-white p-3.5 shadow-card sm:grid-cols-3">
         <div className="relative">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#647067]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search listings or address..."
-            className="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm"
+            className="input-field pl-9"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as FoodCategory | 'all')}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="input-field"
         >
-          <option value="all">All Categories</option>
+          <option value="all">All categories</option>
           {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((c) => (
             <option key={c} value={c}>
               {CATEGORY_LABELS[c]}
@@ -93,9 +90,9 @@ export function DonorListingsPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as ListingStatus | 'all')}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm"
+          className="input-field"
         >
-          <option value="all">All Statuses</option>
+          <option value="all">All statuses</option>
           {(Object.keys(STATUS_LABELS) as ListingStatus[]).map((s) => (
             <option key={s} value={s}>
               {STATUS_LABELS[s]}
@@ -112,7 +109,7 @@ export function DonorListingsPage() {
           description="Try adjusting your filters or post a new surplus food listing."
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => (
             <div key={item.id} className="space-y-2">
               <FoodCard listing={item} portalRole="donor" />
@@ -120,16 +117,16 @@ export function DonorListingsPage() {
                 <div className="flex gap-2">
                   <Link
                     to={`/donor/listings/${item.id}/edit`}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-semibold text-[#1F2937] hover:bg-slate-50"
+                    className="btn-secondary flex-1 py-1.5 text-xs"
                   >
                     Edit
                   </Link>
                   <button
                     type="button"
                     onClick={() => setCancelTarget(item)}
-                    className="flex-1 rounded-xl border border-red-200 bg-white py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-red-50"
+                    className="btn-destructive flex-1 py-1.5 text-xs"
                   >
-                    Cancel Listing
+                    Cancel listing
                   </button>
                 </div>
               )}
@@ -141,8 +138,8 @@ export function DonorListingsPage() {
       <ConfirmationDialog
         open={Boolean(cancelTarget)}
         title="Cancel this listing?"
-        description={`"${cancelTarget?.title}" will be marked Cancelled and hidden from collectors.`}
-        confirmLabel="Cancel Listing"
+        description={`"${cancelTarget?.title}" will be marked Cancelled and removed from collector search.`}
+        confirmLabel="Cancel listing"
         destructive
         onConfirm={handleCancel}
         onCancel={() => setCancelTarget(null)}
@@ -150,4 +147,3 @@ export function DonorListingsPage() {
     </DashboardLayout>
   );
 }
-

@@ -25,18 +25,17 @@ export function ExpiryCountdown({
   const text = formatRemainingTime(safeConsumeBy, nowMs);
   const color =
     urgency === 'expired'
-      ? 'text-slate-500'
+      ? 'text-[#647067]'
       : urgency === 'urgent'
-        ? 'text-[#DC2626] font-bold'
+        ? 'text-[#B42318] font-semibold'
         : urgency === 'priority'
-          ? 'text-amber-700 font-semibold'
-          : 'text-[#166534] font-medium';
+          ? 'text-[#B45309] font-medium'
+          : 'text-[#214E36] font-medium';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs ${color} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 text-xs tabular-nums ${color} ${className}`}>
       <Timer className="h-3.5 w-3.5 shrink-0" />
       <span>{text}</span>
     </span>
   );
 }
-

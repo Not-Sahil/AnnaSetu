@@ -64,14 +64,14 @@ export function CollectorDemandPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-5 rounded-2xl border border-emerald-900/10 bg-white p-6 shadow-card space-y-4"
+          className="space-y-4 rounded-lg border border-[#DFE5DE] bg-white p-6 lg:col-span-5"
         >
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#1F2937]">
-            <PlusCircle className="h-4 w-4 text-[#166534]" /> Register Daily Demand
+          <h2 className="flex items-center gap-2 text-base font-semibold text-[#202822]">
+            <PlusCircle className="h-4 w-4 text-[#214E36]" /> Register Daily Demand
           </h2>
           <div>
-            <label className="block text-xs font-bold">Food Category</label>
-            <select value={category} onChange={(e) => setCategory(e.target.value as FoodCategory)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <label className="block text-xs font-medium text-[#202822]">Food Category</label>
+            <select value={category} onChange={(e) => setCategory(e.target.value as FoodCategory)} className="input-field mt-1.5">
               {(Object.keys(CATEGORY_LABELS) as FoodCategory[]).map((c) => (
                 <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>
               ))}
@@ -79,12 +79,12 @@ export function CollectorDemandPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold">Required Quantity</label>
-              <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              <label className="block text-xs font-medium text-[#202822]">Required Quantity</label>
+              <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} className="input-field mt-1.5 tabular-nums" />
             </div>
             <div>
-              <label className="block text-xs font-bold">Unit</label>
-              <select value={unit} onChange={(e) => setUnit(e.target.value as QuantityUnit)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <label className="block text-xs font-medium text-[#202822]">Unit</label>
+              <select value={unit} onChange={(e) => setUnit(e.target.value as QuantityUnit)} className="input-field mt-1.5">
                 <option value="portions">Portions</option>
                 <option value="kg">Kilograms</option>
                 <option value="boxes">Boxes</option>
@@ -93,8 +93,8 @@ export function CollectorDemandPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold">Dietary Type</label>
-            <select value={dietary} onChange={(e) => setDietary(e.target.value as DietaryType)} className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+            <label className="block text-xs font-medium text-[#202822]">Dietary Type</label>
+            <select value={dietary} onChange={(e) => setDietary(e.target.value as DietaryType)} className="input-field mt-1.5">
               <option value="vegetarian">Vegetarian</option>
               <option value="vegan">Vegan</option>
               <option value="non_vegetarian">Non-vegetarian</option>
@@ -102,34 +102,41 @@ export function CollectorDemandPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-bold">Notes</label>
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Evening shelter meal distribution" className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <label className="block text-xs font-medium text-[#202822]">Notes</label>
+            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Evening shelter meal distribution" className="input-field mt-1.5" />
           </div>
-          <button type="submit" className="w-full rounded-xl bg-[#166534] py-2.5 text-xs font-bold text-white">
+          <button type="submit" className="btn-primary w-full">
             Save Demand Record
           </button>
         </form>
 
         <div className="lg:col-span-7 space-y-3">
-          <h2 className="text-base font-bold text-[#1F2937]">Registered Demand Records ({records.length})</h2>
-          {records.map((r) => {
-            const unmet = Math.max(0, r.required_quantity - (r.fulfilled_quantity || 0));
-            return (
-              <div key={r.id} className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-card flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-[#1F2937]">
-                    {CATEGORY_LABELS[r.food_category]} ({r.dietary_type})
-                  </p>
-                  <p className="text-xs text-[#64748B]">
-                    Required: {r.required_quantity} {r.unit} • Fulfilled: {r.fulfilled_quantity || 0} • Unmet: <strong>{unmet}</strong>
-                  </p>
-                </div>
-                <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold capitalize text-[#14532D]">
-                  {r.status.replace('_', ' ')}
-                </span>
-              </div>
-            );
-          })}
+          <h2 className="text-base font-semibold text-[#202822] tabular-nums">
+            Registered Demand Records ({records.length})
+          </h2>
+          <div className="overflow-hidden rounded-lg border border-[#DFE5DE] bg-white">
+            <div className="divide-y divide-[#DFE5DE]">
+              {records.map((r) => {
+                const unmet = Math.max(0, r.required_quantity - (r.fulfilled_quantity || 0));
+                return (
+                  <div key={r.id} className="flex items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="text-sm font-semibold text-[#202822]">
+                        {CATEGORY_LABELS[r.food_category]} ({r.dietary_type})
+                      </p>
+                      <p className="mt-0.5 text-xs tabular-nums text-[#647067]">
+                        Required: {r.required_quantity} {r.unit} · Fulfilled: {r.fulfilled_quantity || 0} · Unmet:{' '}
+                        <strong className="font-semibold text-[#202822]">{unmet}</strong>
+                      </p>
+                    </div>
+                    <span className="rounded-md bg-[#E8EEE5] px-2.5 py-1 text-xs font-medium capitalize text-[#214E36]">
+                      {r.status.replace('_', ' ')}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </DashboardLayout>
@@ -164,12 +171,12 @@ export function DemandHeatmapPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-          <h2 className="text-base font-bold text-[#1F2937]">Aggregated Organisation Demand Map</h2>
-          <p className="mb-3 text-xs text-[#64748B]">
+        <div className="rounded-lg border border-[#DFE5DE] bg-white p-5 lg:col-span-7">
+          <h2 className="text-base font-semibold text-[#202822]">Aggregated Organisation Demand Map</h2>
+          <p className="mb-3 text-xs text-[#647067]">
             Displays aggregated registered organisation demand intensity (not a scientific hunger index).
           </p>
-          <div className="h-80 overflow-hidden rounded-2xl border">
+          <div className="h-80 overflow-hidden rounded-lg border border-[#DFE5DE]">
             <MapContainer center={[19.04, 72.90]} zoom={11} style={{ height: '100%', width: '100%' }}>
               <TileLayer
                 attribution='&copy; OpenStreetMap contributors'
@@ -182,13 +189,13 @@ export function DemandHeatmapPage() {
                     key={r.id}
                     center={[r.latitude as number, r.longitude as number]}
                     radius={Math.min(32, Math.max(12, unmet / 4))}
-                    pathOptions={{ color: '#DC2626', fillColor: '#F59E0B', fillOpacity: 0.45, weight: 2 }}
+                    pathOptions={{ color: '#B42318', fillColor: '#B45309', fillOpacity: 0.45, weight: 2 }}
                   >
                     <Popup>
                       <div className="text-xs">
-                        <p className="font-bold">{r.city} Zone</p>
+                        <p className="font-semibold">{r.city} Zone</p>
                         <p>Category: {CATEGORY_LABELS[r.food_category]}</p>
-                        <p>Unmet Demand: {unmet} {r.unit}</p>
+                        <p className="tabular-nums">Unmet Demand: {unmet} {r.unit}</p>
                       </div>
                     </Popup>
                   </CircleMarker>
@@ -198,17 +205,17 @@ export function DemandHeatmapPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
-          <h2 className="text-base font-bold text-[#1F2937]">Category Demand vs Unmet</h2>
+        <div className="rounded-lg border border-[#DFE5DE] bg-white p-5 lg:col-span-5">
+          <h2 className="text-base font-semibold text-[#202822]">Category Demand vs Unmet</h2>
           <div className="mt-4 h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={catChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFE5DE" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#647067' }} axisLine={{ stroke: '#DFE5DE' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#647067' }} axisLine={false} tickLine={false} />
                 <Tooltip />
-                <Bar dataKey="required" name="Required" fill="#166534" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="unmet" name="Unmet" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="required" name="Required" fill="#214E36" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="unmet" name="Unmet" fill="#B45309" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -225,7 +232,7 @@ export function DemandHeatmapPage() {
     );
   }
   return (
-    <div className="min-h-screen bg-[#FAFAF5]">
+    <div className="min-h-screen bg-[#F7F7F2]">
       <Navbar />
       <main className="mx-auto max-w-7xl px-4 py-10">{inner}</main>
       <Footer />
