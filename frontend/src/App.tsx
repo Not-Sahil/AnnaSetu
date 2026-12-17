@@ -7,7 +7,8 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { NotificationsProvider } from '@/contexts/NotificationsContext';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { LoadingSkeleton } from '@/components/common/StatesAndDialogs';
-import { ProtectedRoute, RoleGuard } from '@/components/layout/ProtectedRoute';
+import { FeatureRoute, ProtectedRoute, RoleGuard } from '@/components/layout/ProtectedRoute';
+import { CopilotWidget } from '@/features/copilot/CopilotWidget';
 
 import { LandingPage } from '@/pages/public/LandingPage';
 import {
@@ -102,6 +103,54 @@ const SettingsPage = lazy(() =>
 );
 const GuidedDemoPage = lazy(() =>
   import('@/pages/shared/GuidedDemoPage').then((m) => ({ default: m.GuidedDemoPage }))
+);
+
+// AnnaSetu v2 Lazy Feature Modules
+const DonorAllocationPage = lazy(() =>
+  import('@/features/allocation/DonorAllocationPage').then((m) => ({ default: m.DonorAllocationPage }))
+);
+const DonorRescueCenterPage = lazy(() =>
+  import('@/features/rescue/DonorRescueCenterPage').then((m) => ({ default: m.DonorRescueCenterPage }))
+);
+const DonorForecastPage = lazy(() =>
+  import('@/features/forecasting/DonorForecastPage').then((m) => ({ default: m.DonorForecastPage }))
+);
+const CollectorDemandPage = lazy(() =>
+  import('@/features/demand/DemandIntelligencePages').then((m) => ({ default: m.CollectorDemandPage }))
+);
+const DemandHeatmapPage = lazy(() =>
+  import('@/features/demand/DemandIntelligencePages').then((m) => ({ default: m.DemandHeatmapPage }))
+);
+const CollectorRoutePlannerPage = lazy(() =>
+  import('@/features/routing/CollectorRoutePlannerPage').then((m) => ({
+    default: m.CollectorRoutePlannerPage,
+  }))
+);
+const FoodPassportPage = lazy(() =>
+  import('@/features/passport/FoodPassportPage').then((m) => ({ default: m.FoodPassportPage }))
+);
+const AdminPortalPage = lazy(() =>
+  import('@/features/verification/AdminPages').then((m) => ({ default: m.AdminPortalPage }))
+);
+const VolunteerPortalPage = lazy(() =>
+  import('@/features/volunteers/VolunteerPages').then((m) => ({ default: m.VolunteerPortalPage }))
+);
+const RecoveryPortalPage = lazy(() =>
+  import('@/features/recovery/RecoveryPages').then((m) => ({ default: m.RecoveryPortalPage }))
+);
+const DonorRecurringPage = lazy(() =>
+  import('@/features/recurring/DonorRecurringPage').then((m) => ({ default: m.DonorRecurringPage }))
+);
+const DonorEventRescuePage = lazy(() =>
+  import('@/features/events/DonorEventRescuePage').then((m) => ({
+    default: m.DonorEventRescuePage,
+  }))
+);
+const CsrDashboardPage = lazy(() =>
+  import('@/features/csr/CsrDashboardPage').then((m) => ({ default: m.CsrDashboardPage }))
+);
+const GuidedDemoV2Page = lazy(() =>
+  import('@/features/demo/GuidedDemoV2Page').then((m) => ({ default: m.GuidedDemoV2Page }))
 );
 
 const queryClient = new QueryClient({
@@ -314,8 +363,47 @@ export function App() {
                   }
                 />
 
+                {/* AnnaSetu v2 Feature-Gated Routes */}
+                <Route path="/donor/allocation/:listingId" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="smartSplitAllocation"><DonorAllocationPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/donor/rescue-center" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="emergencyRescue"><DonorRescueCenterPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/donor/forecast" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="surplusForecasting"><DonorForecastPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/donor/recurring-donations" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="recurringDonations"><DonorRecurringPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/donor/event-rescue" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="eventRescue"><DonorEventRescuePage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/donor/waste-recovery" element={<ProtectedRoute><RoleGuard allowedRole="donor"><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="donor" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+
+                <Route path="/collector/demand" element={<ProtectedRoute><RoleGuard allowedRole="collector"><FeatureRoute flag="demandIntelligence"><CollectorDemandPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/collector/route-planner" element={<ProtectedRoute><RoleGuard allowedRole="collector"><FeatureRoute flag="routeOptimisation"><CollectorRoutePlannerPage /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/demand-map" element={<FeatureRoute flag="demandIntelligence"><DemandHeatmapPage /></FeatureRoute>} />
+                <Route path="/passport/:reference" element={<FeatureRoute flag="digitalFoodPassport"><FoodPassportPage /></FeatureRoute>} />
+                <Route path="/csr/dashboard" element={<ProtectedRoute><FeatureRoute flag="csrPortal"><CsrDashboardPage /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/demo/v2" element={<GuidedDemoV2Page />} />
+
+                {/* Volunteer Portal */}
+                <Route path="/volunteer/dashboard" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="dashboard" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/volunteer/tasks" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="tasks" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/volunteer/active-delivery" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="active-delivery" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/volunteer/history" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="history" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/volunteer/profile" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="profile" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/volunteer/impact" element={<ProtectedRoute><FeatureRoute flag="volunteerNetwork"><VolunteerPortalPage section="impact" /></FeatureRoute></ProtectedRoute>} />
+
+                {/* Recovery Partner Portal */}
+                <Route path="/recovery/dashboard" element={<ProtectedRoute><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="partner" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/recovery/explore" element={<ProtectedRoute><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="partner" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/recovery/requests" element={<ProtectedRoute><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="partner" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/recovery/history" element={<ProtectedRoute><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="partner" /></FeatureRoute></ProtectedRoute>} />
+                <Route path="/recovery/profile" element={<ProtectedRoute><FeatureRoute flag="wasteRecovery"><RecoveryPortalPage mode="partner" /></FeatureRoute></ProtectedRoute>} />
+
+                {/* Admin Verification Portal */}
+                <Route path="/admin/dashboard" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="dashboard" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/admin/verification" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="verification" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="users" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/admin/reports" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="reports" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/admin/audit-logs" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="audit-logs" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+                <Route path="/admin/analytics" element={<ProtectedRoute><RoleGuard allowedRole="admin"><FeatureRoute flag="adminVerification"><AdminPortalPage section="analytics" /></FeatureRoute></RoleGuard></ProtectedRoute>} />
+
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
+              <CopilotWidget />
             </Suspense>
             </BrowserRouter>
           </NotificationsProvider>

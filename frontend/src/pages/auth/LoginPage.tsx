@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { ArrowRight, Building2, HeartHandshake } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { getDashboardPathForRole } from '@/components/layout/ProtectedRoute';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
 
 const loginSchema = z.object({
@@ -33,7 +34,7 @@ export function LoginPage() {
     try {
       const profile = await login(values.email, values.password);
       toast.success(`Welcome back, ${profile.organisation_name}`);
-      navigate(profile.role === 'collector' ? '/collector/dashboard' : '/donor/dashboard');
+      navigate(getDashboardPathForRole(profile.role));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to sign in');
     } finally {

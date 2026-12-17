@@ -29,6 +29,28 @@ class Settings(BaseSettings):
     kg_per_potential_meal: float = 0.4
     co2e_factor_per_kg: float = 2.5
 
+    # v2 Feature Flags (disabled by default until verified)
+    disable_all_v2_flags: bool = False
+    flag_smart_split_allocation: bool = False
+    flag_emergency_rescue: bool = False
+    flag_surplus_forecasting: bool = False
+    flag_demand_intelligence: bool = False
+    flag_route_optimisation: bool = False
+    flag_digital_food_passport: bool = False
+    flag_volunteer_network: bool = False
+    flag_waste_recovery: bool = False
+    flag_recurring_donations: bool = False
+    flag_event_rescue: bool = False
+    flag_ai_copilot: bool = False
+    flag_advanced_analytics: bool = False
+    flag_admin_verification: bool = False
+    flag_push_notifications: bool = False
+    flag_multilingual_support: bool = False
+    flag_pwa_support: bool = False
+    flag_food_image_recognition: bool = False
+    flag_cold_chain_monitoring: bool = False
+    flag_csr_portal: bool = False
+
     @property
     def cors_origins(self) -> List[str]:
         return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]

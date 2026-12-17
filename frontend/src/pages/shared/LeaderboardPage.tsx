@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Award, Medal, Trophy } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/data/dataService';
-import type { Achievement, LeaderboardEntry, UserRole } from '@/types/domain';
+import type { Achievement, LeaderboardEntry } from '@/types/domain';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -11,7 +11,7 @@ import { AchievementBadge } from '@/components/achievements/AchievementBadge';
 
 export function LeaderboardPage() {
   const { user, profile } = useAuth();
-  const [roleTab, setRoleTab] = useState<UserRole>('donor');
+  const [roleTab, setRoleTab] = useState<'donor' | 'collector'>('donor');
   const [period, setPeriod] = useState<'weekly' | 'monthly' | 'all_time'>('all_time');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [achievements, setAchievements] = useState<{ all: Achievement[]; unlockedIds: Set<string> }>({

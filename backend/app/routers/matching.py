@@ -155,7 +155,7 @@ def get_suitable_collectors_for_listing(
 
     collectors_res = (
         supabase.table("profiles")
-        .select("id, organisation_name, latitude, longitude, collector_preferences(*)")
+        .select("id, organisation_name, organisation_type, city, latitude, longitude, collector_preferences(*)")
         .eq("role", "collector")
         .execute()
     )
@@ -187,6 +187,12 @@ def get_suitable_collectors_for_listing(
             CollectorMatchItem(
                 collector_id=c_row["id"],
                 organisation_name=c_row.get("organisation_name") or "Collector Organisation",
+                organisation_type=c_row.get("organisation_type"),
+                city=c_row.get("city"),
+                daily_food_requirement=prefs.get("daily_food_requirement"),
+                maximum_collection_capacity=prefs.get("maximum_collection_capacity"),
+                capacity_unit=prefs.get("capacity_unit"),
+                refrigeration_available=bool(prefs.get("refrigeration_available", False)),
                 match=match_result,
             )
         )

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CheckCircle2, Edit3, KeyRound } from 'lucide-react';
+import { CheckCircle2, Edit3, KeyRound, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/data/dataService';
+import type { CollectorRecommendation } from '@/services/api/backendClient';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { ColdChainPanel } from '@/features/cold-chain/ColdChainPanel';
 import type { CollectionRecord, CollectionRequest, FoodListing } from '@/types/domain';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { ErrorState, LoadingSkeleton } from '@/components/common/StatesAndDialogs';
@@ -16,9 +19,11 @@ import { CATEGORY_LABELS, DIETARY_LABELS, formatLocalDateTime, getDefaultCheckli
 export function DonorListingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const flags = useFeatureFlags();
   const [listing, setListing] = useState<FoodListing | null>(null);
   const [requests, setRequests] = useState<CollectionRequest[]>([]);
   const [collection, setCollection] = useState<CollectionRecord | null>(null);
+  const [recommendedCollectors, setRecommendedCollectors] = useState<CollectorRecommendation[]>([]);
   const [approvedBanner, setApprovedBanner] = useState<{ reference: string; code: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -35,6 +40,14 @@ export function DonorListingDetailPage() {
       setListing(item);
       setRequests(allReqs.filter((r) => r.listing_id === id));
       setCollection(allCols.find((c) => c.listing_id === id) || null);
+      if (item && item.status === 'available') {
+        dataService
+          .getRecommendedCollectorsForListing(item)
+          .then(setRecommendedCollectors)
+          .catch(() => setRecommendedCollectors([]));
+      } else {
+        setRecommendedCollectors([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -211,6 +224,8 @@ export function DonorListingDetailPage() {
               value={listing.safety_check?.checklist_data || getDefaultChecklist(false)}
               readOnly
             />
+
+            {flags.coldChainMonitoring && <ColdChainPanel listingId={listing.id} />}
           </div>
 
           <div className="space-y-6 lg:col-span-4">
@@ -242,7 +257,67 @@ export function DonorListingDetailPage() {
                   </button>
                 </div>
               )}
+
+              {collection && flags.digitalFoodPassport && (
+                <Link
+                  to={`/passport/${collection.collection_reference}`}
+                  className="mt-3 block text-center text-xs font-bold text-[#166534] underline"
+                >
+                  View Digital Food Passport ({collection.collection_reference})
+                </Link>
+              )}
+
+              {flags.smartSplitAllocation && (
+                <Link
+                  to={`/donor/allocation/${listing.id}`}
+                  className="mt-3 block rounded-xl border border-[#166534]/30 py-2 text-center text-xs font-bold text-[#166534]"
+                >
+                  Open Smart Split Allocation
+                </Link>
+              )}
             </div>
+
+            {listing.status === 'available' && (
+              <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 shadow-card">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#1F2937]">
+                    <Sparkles className="h-4 w-4 text-[#166534]" />
+                    Recommended Nearby Organisations
+                  </h3>
+                  <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#14532D]">
+                    {recommendedCollectors.length} matched
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-[#64748B]">
+                  Deterministic compatibility score (proximity, demand, capacity &amp; storage).
+                </p>
+                <div className="mt-3 space-y-3">
+                  {recommendedCollectors.length === 0 ? (
+                    <p className="text-xs text-[#64748B]">
+                      No compatible organisations matched within range right now.
+                    </p>
+                  ) : (
+                    recommendedCollectors.slice(0, 4).map((rec) => (
+                      <div key={rec.collector_id} className="rounded-xl border border-slate-200 bg-[#FAFAF5] p-3 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[#1F2937]">{rec.organisation_name}</span>
+                          <span className="rounded-full bg-[#166534] px-2 py-0.5 text-[11px] font-bold text-white">
+                            {Math.round(rec.match.score)}%
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#64748B]">
+                          {rec.match.approximate_distance_km != null
+                            ? `~${rec.match.approximate_distance_km} km straight-line`
+                            : rec.city || 'Nearby'}{' '}
+                          • Cap: {rec.maximum_collection_capacity ?? '—'} {rec.capacity_unit || 'kg'} •{' '}
+                          {rec.refrigeration_available ? 'Cold-chain ready' : 'Ambient storage'}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

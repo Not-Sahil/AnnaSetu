@@ -1,4 +1,4 @@
-export type UserRole = 'donor' | 'collector';
+export type UserRole = 'donor' | 'collector' | 'volunteer' | 'recovery_partner' | 'admin';
 
 export type VerificationStatus = 'unverified' | 'pending_review' | 'verified' | 'rejected';
 

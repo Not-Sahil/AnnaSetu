@@ -17,8 +17,18 @@ import {
   User,
   Utensils,
   X,
+  BrainCircuit,
+  CalendarClock,
+  CalendarHeart,
+  Flame,
+  Recycle,
+  Route,
+  ShieldCheck,
+  Sparkles,
+  Truck,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
 import { VerificationBadge } from '@/components/common/StatusBadge';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
@@ -67,10 +77,34 @@ export function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { profile, logout, isMockMode } = useAuth();
+  const flags = useFeatureFlags();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const primaryNav = profile?.role === 'collector' ? COLLECTOR_NAV : DONOR_NAV;
+
+  const v2Nav: NavItem[] = [];
+  if (profile?.role === 'donor') {
+    if (flags.surplusForecasting) v2Nav.push({ to: '/donor/forecast', label: 'AI Surplus Forecast', icon: BrainCircuit });
+    if (flags.emergencyRescue) v2Nav.push({ to: '/donor/rescue-center', label: 'SOS Rescue Center', icon: Flame });
+    if (flags.recurringDonations) v2Nav.push({ to: '/donor/recurring-donations', label: 'Recurring Donations', icon: CalendarClock });
+    if (flags.eventRescue) v2Nav.push({ to: '/donor/event-rescue', label: 'Event Rescue', icon: CalendarHeart });
+    if (flags.wasteRecovery) v2Nav.push({ to: '/donor/waste-recovery', label: 'Waste Recovery', icon: Recycle });
+  } else if (profile?.role === 'collector') {
+    if (flags.demandIntelligence) v2Nav.push({ to: '/collector/demand', label: 'Demand Registration', icon: Flame });
+    if (flags.routeOptimisation) v2Nav.push({ to: '/collector/route-planner', label: 'Route Planner', icon: Route });
+  } else if (profile?.role === 'volunteer' && flags.volunteerNetwork) {
+    v2Nav.push({ to: '/volunteer/dashboard', label: 'Volunteer Tasks', icon: Truck });
+  } else if (profile?.role === 'recovery_partner' && flags.wasteRecovery) {
+    v2Nav.push({ to: '/recovery/dashboard', label: 'Recovery Explore', icon: Recycle });
+  } else if (profile?.role === 'admin' && flags.adminVerification) {
+    v2Nav.push({ to: '/admin/dashboard', label: 'Admin Verification', icon: ShieldCheck });
+  }
+  if (flags.demandIntelligence) v2Nav.push({ to: '/demand-map', label: 'Demand Heatmap', icon: MapPin });
+  if (flags.csrPortal) v2Nav.push({ to: '/csr/dashboard', label: 'CSR Portal', icon: Award });
+  if (Object.values(flags).some(Boolean)) {
+    v2Nav.push({ to: '/demo/v2', label: 'v2 Wedding Demo', icon: Sparkles });
+  }
 
   const handleLogout = async () => {
     await logout();
@@ -122,6 +156,34 @@ export function DashboardLayout({
               </NavLink>
             );
           })}
+
+          {v2Nav.length > 0 && (
+            <>
+              <p className="px-3 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+                AnnaSetu v2 Modules
+              </p>
+              {v2Nav.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setSidebarOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                        isActive
+                          ? 'bg-[#166534] text-white'
+                          : 'text-[#64748B] hover:bg-[#DCFCE7]/50 hover:text-[#14532D]'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </>
+          )}
 
           <p className="px-3 pb-1 pt-5 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
             Platform

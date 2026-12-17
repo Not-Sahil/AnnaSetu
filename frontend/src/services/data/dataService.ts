@@ -1,4 +1,9 @@
 import { isSupabaseConfigured, supabase } from '@/services/supabase/client';
+import {
+  fetchSuitableCollectorsForListing,
+  type CollectorRecommendation,
+} from '@/services/api/backendClient';
+import { evaluateMatchFallback } from '@/utils/matching';
 import type {
   Achievement,
   CollectionRecord,
@@ -11,7 +16,6 @@ import type {
   LeaderboardEntry,
   NotificationItem,
   Profile,
-  UserRole,
 } from '@/types/domain';
 import { aggregateVerifiedImpact } from '@/utils/impact';
 import {
@@ -988,6 +992,144 @@ export const dataService = {
     return aggregateVerifiedImpact(state.collections, state.listings, days);
   },
 
+  async getPublicImpactCharts(days = 0): Promise<{
+    time_series: Array<{ date: string; kg: number; meals: number; co2e: number; count: number }>;
+    category_distribution: Array<{ category: string; kg: number; count: number }>;
+    status_distribution: Array<{ status: string; count: number }>;
+    donor_contributions: Array<{ name: string; kg: number; donations: number }>;
+  }> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.rpc('get_public_impact_charts', { p_days: days });
+      if (!error && data) {
+        return {
+          time_series: data.time_series || [],
+          category_distribution: data.category_distribution || [],
+          status_distribution: data.status_distribution || [],
+          donor_contributions: data.donor_contributions || [],
+        };
+      }
+    }
+
+    // Fallback aggregation (Mock Mode or prior to 009 migration)
+    const { completedCollections, allListings } = await this.getImpactChartData();
+    const cutoffMs = days > 0 ? Date.now() - days * 86400000 : -Infinity;
+    const scopedCols = completedCollections.filter(
+      (c) => new Date(c.redistribution_confirmed_at || c.created_at).getTime() >= cutoffMs
+    );
+    const scopedListings = allListings.filter(
+      (l) => new Date(l.created_at).getTime() >= cutoffMs
+    );
+
+    const byDateMap = new Map<string, { date: string; kg: number; meals: number; co2e: number; count: number }>();
+    const catMap = new Map<string, { category: string; kg: number; count: number }>();
+    const donorMap = new Map<string, { name: string; kg: number; donations: number }>();
+
+    for (const col of scopedCols) {
+      const dt = new Date(col.redistribution_confirmed_at || col.created_at).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+      });
+      const kg = col.actual_redistributed_weight_kg ?? col.actual_collected_weight_kg ?? 0;
+      const prev = byDateMap.get(dt) || { date: dt, kg: 0, meals: 0, co2e: 0, count: 0 };
+      prev.kg = Math.round((prev.kg + kg) * 100) / 100;
+      prev.meals += col.actual_meals_served ?? 0;
+      prev.co2e = Math.round((prev.co2e + kg * 2.5) * 100) / 100;
+      prev.count += 1;
+      byDateMap.set(dt, prev);
+
+      const cat = col.listing?.category || 'other';
+      const prevCat = catMap.get(cat) || { category: cat, kg: 0, count: 0 };
+      prevCat.kg = Math.round((prevCat.kg + (kg > 0 ? kg : 1)) * 100) / 100;
+      prevCat.count += 1;
+      catMap.set(cat, prevCat);
+
+      const dName = col.donor_profile?.organisation_name || 'Verified Donor';
+      const prevD = donorMap.get(dName) || { name: dName, kg: 0, donations: 0 };
+      prevD.kg = Math.round((prevD.kg + kg) * 100) / 100;
+      prevD.donations += 1;
+      donorMap.set(dName, prevD);
+    }
+
+    const statusMap = new Map<string, number>();
+    for (const l of scopedListings) {
+      statusMap.set(l.status, (statusMap.get(l.status) || 0) + 1);
+    }
+
+    return {
+      time_series: Array.from(byDateMap.values()),
+      category_distribution: Array.from(catMap.values()),
+      status_distribution: Array.from(statusMap.entries()).map(([status, count]) => ({
+        status,
+        count,
+      })),
+      donor_contributions: Array.from(donorMap.values()).sort((a, b) => b.kg - a.kg),
+    };
+  },
+
+  async getRecommendedCollectorsForListing(listing: FoodListing): Promise<CollectorRecommendation[]> {
+    if (isSupabaseConfigured && supabase) {
+      const apiRes = await fetchSuitableCollectorsForListing(listing.id);
+      if (apiRes) return apiRes;
+
+      // Graceful proximity fallback from Supabase collector profiles when FastAPI is unavailable
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, organisation_name, organisation_type, city, latitude, longitude, collector_preferences(*)')
+        .eq('role', 'collector');
+      if (error || !data) return [];
+
+      return (data as Array<Record<string, unknown>>)
+        .map((row) => {
+          const prefsRaw = row.collector_preferences;
+          const prefs = Array.isArray(prefsRaw)
+            ? (prefsRaw[0] as CollectorPreferences | undefined) || null
+            : ((prefsRaw as CollectorPreferences | null) ?? null);
+          const match = evaluateMatchFallback(
+            listing,
+            {
+              id: String(row.id),
+              latitude: row.latitude as number | null,
+              longitude: row.longitude as number | null,
+            },
+            prefs
+          );
+          return {
+            collector_id: String(row.id),
+            organisation_name: String(row.organisation_name || 'Collector Organisation'),
+            organisation_type: (row.organisation_type as string | null) || null,
+            city: (row.city as string | null) || null,
+            daily_food_requirement: prefs?.daily_food_requirement ?? null,
+            maximum_collection_capacity: prefs?.maximum_collection_capacity ?? null,
+            capacity_unit: prefs?.capacity_unit ?? 'kg',
+            refrigeration_available: Boolean(prefs?.refrigeration_available),
+            match,
+          };
+        })
+        .filter((item) => item.match.eligible)
+        .sort((a, b) => b.match.score - a.match.score);
+    }
+
+    const state = loadMockState();
+    return state.profiles
+      .filter((p) => p.role === 'collector')
+      .map((p) => {
+        const prefs = state.preferences.find((pr) => pr.collector_id === p.id) || null;
+        return {
+          collector_id: p.id,
+          organisation_name: p.organisation_name,
+          organisation_type: p.organisation_type,
+          city: p.city,
+          daily_food_requirement: prefs?.daily_food_requirement ?? null,
+          maximum_collection_capacity: prefs?.maximum_collection_capacity ?? null,
+          capacity_unit: prefs?.capacity_unit ?? 'kg',
+          refrigeration_available: Boolean(prefs?.refrigeration_available),
+          match: evaluateMatchFallback(listing, p, prefs),
+        };
+      })
+      .filter((item) => item.match.eligible)
+      .sort((a, b) => b.match.score - a.match.score);
+  },
+
   async getImpactChartData(): Promise<{
     completedCollections: CollectionRecord[];
     allListings: FoodListing[];
@@ -1016,7 +1158,7 @@ export const dataService = {
   },
 
   async getLeaderboard(
-    role: UserRole,
+    role: 'donor' | 'collector',
     period: 'weekly' | 'monthly' | 'all_time'
   ): Promise<LeaderboardEntry[]> {
     if (isSupabaseConfigured && supabase) {

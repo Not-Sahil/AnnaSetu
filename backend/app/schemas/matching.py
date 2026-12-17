@@ -56,5 +56,11 @@ class MatchRecommendationItem(BaseModel):
 class CollectorMatchItem(BaseModel):
     collector_id: str
     organisation_name: str
+    organisation_type: Optional[str] = None
+    city: Optional[str] = None
+    daily_food_requirement: Optional[float] = None
+    maximum_collection_capacity: Optional[float] = None
+    capacity_unit: Optional[str] = None
+    refrigeration_available: bool = False
     match: MatchCandidateResult
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, PlayCircle, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { getDashboardPathForRole } from '@/components/layout/ProtectedRoute';
 import { AnnaSetuLogo } from '@/components/common/AnnaSetuLogo';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
@@ -10,8 +11,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const dashboardPath =
-    profile?.role === 'collector' ? '/collector/dashboard' : '/donor/dashboard';
+  const dashboardPath = getDashboardPathForRole(profile?.role);
 
   const handleLogout = async () => {
     await logout();
@@ -138,7 +138,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="rounded-xl bg-[#166534] px-3 py-2 text-center text-sm font-semibold text-white"
                 >
-                  Open {profile.role === 'donor' ? 'Donor' : 'Collector'} Dashboard
+                  Open {profile.role === 'donor' ? 'Donor' : profile.role === 'collector' ? 'Collector' : 'Role'} Dashboard
                 </Link>
                 <button
                   type="button"

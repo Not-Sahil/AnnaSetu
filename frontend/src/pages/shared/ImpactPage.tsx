@@ -18,7 +18,7 @@ import {
 import { CheckCircle2, Leaf, Scale, TrendingUp, Users, Utensils } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { dataService } from '@/services/data/dataService';
-import type { CollectionRecord, FoodListing, ImpactSummary } from '@/types/domain';
+import type { ImpactSummary } from '@/types/domain';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -33,20 +33,28 @@ export function ImpactPage() {
   const { profile } = useAuth();
   const [days, setDays] = useState<number>(0);
   const [summary, setSummary] = useState<ImpactSummary | null>(null);
-  const [collections, setCollections] = useState<CollectionRecord[]>([]);
-  const [listings, setListings] = useState<FoodListing[]>([]);
+  const [charts, setCharts] = useState<{
+    time_series: Array<{ date: string; kg: number; meals: number; co2e: number; count: number }>;
+    category_distribution: Array<{ category: string; kg: number; count: number }>;
+    status_distribution: Array<{ status: string; count: number }>;
+    donor_contributions: Array<{ name: string; kg: number; donations: number }>;
+  }>({
+    time_series: [],
+    category_distribution: [],
+    status_distribution: [],
+    donor_contributions: [],
+  });
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [sum, raw] = await Promise.all([
+      const [sum, pubCharts] = await Promise.all([
         dataService.getImpactSummary(days),
-        dataService.getImpactChartData(),
+        dataService.getPublicImpactCharts(days),
       ]);
       setSummary(sum);
-      setCollections(raw.completedCollections);
-      setListings(raw.allListings);
+      setCharts(pubCharts);
     } finally {
       setLoading(false);
     }
@@ -59,55 +67,19 @@ export function ImpactPage() {
     return () => window.removeEventListener('annasetu:mock-change', onMock);
   }, [load]);
 
-  const cutoffMs = days > 0 ? Date.now() - days * 86400000 : -Infinity;
-  const scopedCols = collections.filter(
-    (c) => new Date(c.redistribution_confirmed_at || c.created_at).getTime() >= cutoffMs
-  );
-  const scopedListings = listings.filter((l) => new Date(l.created_at).getTime() >= cutoffMs);
-
-  // Build trend data by date
-  const byDateMap = new Map<string, { date: string; kg: number; meals: number; co2e: number; count: number }>();
-  for (const col of scopedCols) {
-    const dt = new Date(col.redistribution_confirmed_at || col.created_at).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-    });
-    const prev = byDateMap.get(dt) || { date: dt, kg: 0, meals: 0, co2e: 0, count: 0 };
-    const kg = col.actual_redistributed_weight_kg ?? col.actual_collected_weight_kg ?? 0;
-    prev.kg = Math.round((prev.kg + kg) * 100) / 100;
-    prev.meals += col.actual_meals_served ?? 0;
-    prev.co2e = Math.round((prev.co2e + kg * 2.5) * 100) / 100;
-    prev.count += 1;
-    byDateMap.set(dt, prev);
-  }
-  const timeSeries = Array.from(byDateMap.values());
-
-  // Category distribution from completed collections
-  const catMap = new Map<string, number>();
-  for (const col of scopedCols) {
-    const cat = col.listing?.category || 'other';
-    const label = CATEGORY_LABELS[cat] || cat;
-    const kg = col.actual_redistributed_weight_kg ?? col.actual_collected_weight_kg ?? 0;
-    catMap.set(label, (catMap.get(label) || 0) + (kg > 0 ? kg : 1));
-  }
-  const categoryData = Array.from(catMap.entries()).map(([name, value]) => ({ name, value }));
-
-  // Listing status distribution
-  const statusMap = new Map<string, number>();
-  for (const l of scopedListings) {
-    const label = STATUS_LABELS[l.status] || l.status;
-    statusMap.set(label, (statusMap.get(label) || 0) + 1);
-  }
-  const statusData = Array.from(statusMap.entries()).map(([name, value]) => ({ name, value }));
-
-  // Donor contribution bar data
-  const donorMap = new Map<string, number>();
-  for (const col of scopedCols) {
-    const name = col.donor_profile?.organisation_name || 'Verified Donor';
-    const kg = col.actual_redistributed_weight_kg ?? col.actual_collected_weight_kg ?? 0;
-    donorMap.set(name, Math.round(((donorMap.get(name) || 0) + kg) * 100) / 100);
-  }
-  const donorData = Array.from(donorMap.entries()).map(([name, kg]) => ({ name, kg }));
+  const timeSeries = charts.time_series;
+  const categoryData = charts.category_distribution.map((c) => ({
+    name: CATEGORY_LABELS[c.category as keyof typeof CATEGORY_LABELS] || c.category,
+    value: c.kg > 0 ? c.kg : c.count,
+  }));
+  const statusData = charts.status_distribution.map((s) => ({
+    name: STATUS_LABELS[s.status as keyof typeof STATUS_LABELS] || s.status,
+    value: s.count,
+  }));
+  const donorData = charts.donor_contributions.map((d) => ({
+    name: d.name,
+    kg: d.kg,
+  }));
 
   const content = (
     <div className="space-y-6">
