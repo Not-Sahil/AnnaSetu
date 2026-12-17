@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 
 import { AuthProvider } from '@/contexts/AuthContext';
+import { NotificationsProvider } from '@/contexts/NotificationsContext';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { LoadingSkeleton } from '@/components/common/StatesAndDialogs';
 import { ProtectedRoute, RoleGuard } from '@/components/layout/ProtectedRoute';
@@ -117,7 +118,8 @@ export function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <BrowserRouter>
+          <NotificationsProvider>
+            <BrowserRouter>
             <Toaster richColors position="top-right" />
             <Suspense
               fallback={
@@ -315,7 +317,8 @@ export function App() {
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </Suspense>
-          </BrowserRouter>
+            </BrowserRouter>
+          </NotificationsProvider>
         </AuthProvider>
       </QueryClientProvider>
     </ErrorBoundary>

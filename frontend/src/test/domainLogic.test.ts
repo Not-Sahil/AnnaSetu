@@ -1,4 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/services/supabase/client', () => ({
+  isSupabaseConfigured: false,
+  supabase: null,
+}));
+
 import { dataService } from '@/services/data/dataService';
 import { resetMockState } from '@/services/data/mockSandbox';
 import { aggregateVerifiedImpact, calculateIllustrativeImpact } from '@/utils/impact';
