@@ -7,7 +7,7 @@
    - `anon public key` (`VITE_SUPABASE_ANON_KEY`)
    - `service_role key` (`SUPABASE_SERVICE_ROLE_KEY` — **backend only, never frontend**)
    - `JWT Secret` (`SUPABASE_JWT_SECRET`)
-2. Run SQL migrations `001` through `004` in order via the Supabase SQL Editor.
+2. Run SQL migrations `001` through `004` in order via the Supabase SQL Editor (migrations `005`–`008` are idempotent incremental patches also folded into `002`–`003`).
 3. Verify the `food-images` bucket was created under **Storage** (5 MB limit, JPEG/PNG/WebP).
 4. Under **Database -> Replication**, confirm Realtime is enabled for `food_listings`, `collection_requests`, `collections`, and `notifications`.
 5. Run `backend/scripts/seed_demo.py` and `supabase/seed/demo_seed.sql` to populate isolated Mumbai/Navi Mumbai demo accounts.

@@ -9,12 +9,9 @@ AS $$
 DECLARE
   v_actor_id UUID := auth.uid();
   v_actor_is_demo BOOLEAN := FALSE;
-  v_donor_1 UUID := '11111111-1111-4111-8111-111111111101';
-  v_donor_2 UUID := '11111111-1111-4111-8111-111111111102';
-  v_donor_3 UUID := '11111111-1111-4111-8111-111111111103';
-  v_coll_1  UUID := '22222222-2222-4222-8222-222222222201';
-  v_coll_2  UUID := '22222222-2222-4222-8222-222222222202';
-  v_coll_3  UUID := '22222222-2222-4222-8222-222222222203';
+  v_donor_1 UUID;
+  v_donor_2 UUID;
+  v_donor_3 UUID;
 BEGIN
   IF v_actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required to reset demo sandbox.' USING ERRCODE = '28000';
@@ -25,6 +22,10 @@ BEGIN
     RAISE EXCEPTION 'Only demo accounts may invoke the demo sandbox reset.' USING ERRCODE = '42501';
   END IF;
 
+  SELECT id INTO v_donor_1 FROM auth.users WHERE email = 'donor.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_donor_2 FROM auth.users WHERE email = 'bakery.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_donor_3 FROM auth.users WHERE email = 'hotel.demo@annasetu.org' LIMIT 1;
+
   -- Delete ONLY isolated demo operational records; never touch real user records
   DELETE FROM public.notifications WHERE is_demo = TRUE;
   DELETE FROM public.collections WHERE is_demo = TRUE;
@@ -33,7 +34,7 @@ BEGIN
   DELETE FROM public.food_listings WHERE is_demo = TRUE;
 
   -- Re-seed fresh dynamic demo listings if demo donor profiles exist
-  IF EXISTS (SELECT 1 FROM public.profiles WHERE id = v_donor_1) THEN
+  IF v_donor_1 IS NOT NULL AND v_donor_2 IS NOT NULL AND v_donor_3 IS NOT NULL THEN
     INSERT INTO public.food_listings (
       id, donor_id, title, description, category, dietary_type, quantity, unit, weight_kg,
       ingredients, allergens, prepared_at, safe_consume_by, storage_conditions,

@@ -9,13 +9,14 @@ Usage:
 import os
 import sys
 from pathlib import Path
+import httpx
 from dotenv import load_dotenv
 from supabase import create_client
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-SUPABASE_URL = os.getenv("SUPABASE_URL", "")
-SERVICE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().strip('"').strip("'").rstrip("/")
+SERVICE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip().strip('"').strip("'")
 
 DEMO_USERS = [
     {
@@ -132,6 +133,39 @@ DEMO_USERS = [
 def main() -> int:
     if not SUPABASE_URL or not SERVICE_KEY:
         print("Error: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set in backend/.env")
+        return 1
+
+    if SERVICE_KEY.startswith("sb_secret_"):
+        # Support newer Supabase sb_secret_ keys directly via Auth Admin REST API
+        headers = {
+            "apikey": SERVICE_KEY,
+            "Authorization": f"Bearer {SERVICE_KEY}",
+            "Content-Type": "application/json",
+        }
+        with httpx.Client(timeout=15.0) as http:
+            for user in DEMO_USERS:
+                resp = http.post(
+                    f"{SUPABASE_URL}/auth/v1/admin/users",
+                    headers=headers,
+                    json={
+                        "email": user["email"],
+                        "password": user["password"],
+                        "email_confirm": True,
+                        "user_metadata": user["metadata"],
+                    },
+                )
+                if resp.status_code in (200, 201):
+                    print(f"Created demo auth user: {user['email']}")
+                else:
+                    print(f"Skipping/existing {user['email']}: {resp.status_code} {resp.text}")
+        print("Auth users provisioned. Next, run supabase/seed/demo_seed.sql in the Supabase SQL Editor.")
+        return 0
+
+    if "." not in SERVICE_KEY:
+        print(
+            "Error: SUPABASE_SERVICE_ROLE_KEY does not look like a valid JWT (eyJ...) or sb_secret_ key. "
+            "Copy the Legacy 'service_role' key from Supabase Dashboard -> Project Settings -> API Keys."
+        )
         return 1
 
     client = create_client(SUPABASE_URL, SERVICE_KEY)

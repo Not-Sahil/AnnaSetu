@@ -27,6 +27,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for system layers, schema relat
    2. `supabase/migrations/002_rls_and_storage.sql`
    3. `supabase/migrations/003_atomic_rpcs_and_views.sql`
    4. `supabase/migrations/004_demo_reset_and_schedule.sql`
+   5. *(Optional incremental patches if upgrading an existing DB: `005` through `008`)*
 3. (Optional) Seed demo auth users & dynamic Mumbai/Navi Mumbai demo listings:
    - Configure `backend/.env` (see `backend/.env.example`)
    - Run `python backend/scripts/seed_demo.py`

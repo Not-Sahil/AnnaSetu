@@ -1,8 +1,11 @@
 from functools import lru_cache
+import logging
 from typing import Optional
 from supabase import Client, create_client
 
-from app.config import Settings, get_settings
+from app.config import Settings
+
+logger = logging.getLogger("annasetu.supabase")
 
 
 @lru_cache
@@ -12,7 +15,12 @@ def _cached_supabase_client(url: str, key: str) -> Client:
 
 def get_supabase_admin(settings: Settings) -> Optional[Client]:
     """Return a server-side Supabase client if configured, else None."""
-    if not settings.supabase_url or not settings.service_key:
+    url = settings.supabase_url.strip().strip('"').strip("'")
+    key = settings.service_key.strip().strip('"').strip("'")
+    if not url or not key:
         return None
-    return _cached_supabase_client(settings.supabase_url, settings.service_key)
-
+    try:
+        return _cached_supabase_client(url, key)
+    except Exception as exc:
+        logger.warning("Could not initialize Supabase client: %s", exc)
+        return None

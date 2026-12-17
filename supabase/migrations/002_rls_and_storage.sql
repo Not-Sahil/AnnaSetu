@@ -12,6 +12,22 @@ ALTER TABLE public.user_achievements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.impact_factors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
 
+-- Explicit table-level grants (RLS policies below still enforce row-level access)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.collector_preferences TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.food_listings TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.food_safety_checks TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.collection_requests TO authenticated;
+GRANT SELECT ON public.collections TO authenticated;
+GRANT SELECT, UPDATE ON public.notifications TO authenticated;
+GRANT SELECT ON public.achievements TO anon, authenticated;
+GRANT SELECT ON public.user_achievements TO authenticated;
+GRANT SELECT ON public.impact_factors TO anon, authenticated;
+GRANT SELECT ON public.activity_logs TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+
 -- Profiles: users can read own profile; authenticated users can read public org metadata (not sensitive edits)
 CREATE POLICY "profiles_select_authenticated"
   ON public.profiles FOR SELECT
@@ -72,6 +88,82 @@ CREATE POLICY "collector_prefs_update_own"
   USING (auth.uid() = collector_id)
   WITH CHECK (auth.uid() = collector_id);
 
+-- Helper functions for cross-table RLS checks without infinite recursion
+CREATE OR REPLACE FUNCTION public.is_listing_donor(p_listing_id UUID, p_user_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.food_listings
+    WHERE id = p_listing_id AND donor_id = p_user_id
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.has_collector_requested_listing(p_listing_id UUID, p_user_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.collection_requests
+    WHERE listing_id = p_listing_id AND collector_id = p_user_id
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.has_collector_collection_for_listing(p_listing_id UUID, p_user_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.collections
+    WHERE listing_id = p_listing_id AND collector_id = p_user_id
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_listing_available_for_request(p_listing_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.food_listings
+    WHERE id = p_listing_id
+      AND status = 'available'
+      AND safe_consume_by > NOW()
+      AND pickup_end > NOW()
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION public.can_view_safety_check(p_listing_id UUID, p_user_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.food_listings
+    WHERE id = p_listing_id
+      AND (status = 'available' OR donor_id = p_user_id)
+  );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.is_listing_donor(UUID, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_collector_requested_listing(UUID, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.has_collector_collection_for_listing(UUID, UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_listing_available_for_request(UUID) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.can_view_safety_check(UUID, UUID) TO authenticated;
+
 -- Food Listings
 -- Donors see all their own listings; collectors/authenticated users see available (non-expired) listings or listings they requested/collected
 CREATE POLICY "listings_select_scoped"
@@ -80,14 +172,8 @@ CREATE POLICY "listings_select_scoped"
   USING (
     donor_id = auth.uid()
     OR (status = 'available' AND safe_consume_by > NOW())
-    OR EXISTS (
-      SELECT 1 FROM public.collection_requests cr
-      WHERE cr.listing_id = food_listings.id AND cr.collector_id = auth.uid()
-    )
-    OR EXISTS (
-      SELECT 1 FROM public.collections c
-      WHERE c.listing_id = food_listings.id AND c.collector_id = auth.uid()
-    )
+    OR public.has_collector_requested_listing(id, auth.uid())
+    OR public.has_collector_collection_for_listing(id, auth.uid())
   );
 
 CREATE POLICY "listings_insert_donor_only"
@@ -110,7 +196,9 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-  IF auth.uid() IS NOT NULL AND current_setting('role', true) <> 'service_role' THEN
+  IF auth.uid() IS NOT NULL
+     AND current_setting('role', true) <> 'service_role'
+     AND current_setting('annasetu.trusted_rpc', true) IS DISTINCT FROM '1' THEN
     -- Prevent bypassing RPCs to mark reserved/collected/completed directly
     IF NEW.status IN ('reserved', 'collected', 'completed') AND NEW.status <> OLD.status THEN
       RAISE EXCEPTION 'Listing status transitions to % must be performed via authorised transactional functions.', NEW.status;
@@ -144,11 +232,7 @@ CREATE POLICY "safety_checks_select_scoped"
   TO authenticated
   USING (
     declared_by = auth.uid()
-    OR EXISTS (
-      SELECT 1 FROM public.food_listings fl
-      WHERE fl.id = food_safety_checks.listing_id
-        AND (fl.status = 'available' OR fl.donor_id = auth.uid())
-    )
+    OR public.can_view_safety_check(listing_id, auth.uid())
   );
 
 CREATE POLICY "safety_checks_insert_donor"
@@ -156,10 +240,7 @@ CREATE POLICY "safety_checks_insert_donor"
   TO authenticated
   WITH CHECK (
     declared_by = auth.uid()
-    AND EXISTS (
-      SELECT 1 FROM public.food_listings fl
-      WHERE fl.id = listing_id AND fl.donor_id = auth.uid()
-    )
+    AND public.is_listing_donor(listing_id, auth.uid())
   );
 
 CREATE POLICY "safety_checks_update_donor"
@@ -174,10 +255,7 @@ CREATE POLICY "requests_select_participants"
   TO authenticated
   USING (
     collector_id = auth.uid()
-    OR EXISTS (
-      SELECT 1 FROM public.food_listings fl
-      WHERE fl.id = collection_requests.listing_id AND fl.donor_id = auth.uid()
-    )
+    OR public.is_listing_donor(listing_id, auth.uid())
   );
 
 CREATE POLICY "requests_insert_collector_eligible"
@@ -187,13 +265,7 @@ CREATE POLICY "requests_insert_collector_eligible"
     collector_id = auth.uid()
     AND status = 'pending'
     AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'collector')
-    AND EXISTS (
-      SELECT 1 FROM public.food_listings fl
-      WHERE fl.id = listing_id
-        AND fl.status = 'available'
-        AND fl.safe_consume_by > NOW()
-        AND fl.pickup_end > NOW()
-    )
+    AND public.is_listing_available_for_request(listing_id)
   );
 
 -- Collectors may cancel their own pending request; donors may reject a pending request on their listing;
@@ -203,10 +275,7 @@ CREATE POLICY "requests_update_participants_safe"
   TO authenticated
   USING (
     collector_id = auth.uid()
-    OR EXISTS (
-      SELECT 1 FROM public.food_listings fl
-      WHERE fl.id = collection_requests.listing_id AND fl.donor_id = auth.uid()
-    )
+    OR public.is_listing_donor(listing_id, auth.uid())
   )
   WITH CHECK (
     status IN ('cancelled', 'rejected')

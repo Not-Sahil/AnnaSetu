@@ -11,17 +11,25 @@
 
 DO $$
 DECLARE
-  v_donor_1 UUID := '11111111-1111-4111-8111-111111111101';
-  v_donor_2 UUID := '11111111-1111-4111-8111-111111111102';
-  v_donor_3 UUID := '11111111-1111-4111-8111-111111111103';
-  v_coll_1  UUID := '22222222-2222-4222-8222-222222222201';
-  v_coll_2  UUID := '22222222-2222-4222-8222-222222222202';
-  v_coll_3  UUID := '22222222-2222-4222-8222-222222222203';
+  v_donor_1 UUID;
+  v_donor_2 UUID;
+  v_donor_3 UUID;
+  v_coll_1  UUID;
+  v_coll_2  UUID;
+  v_coll_3  UUID;
   v_req_hist UUID := '44444444-4444-4444-8444-444444444401';
   v_col_hist UUID := '55555555-5555-4555-8555-555555555501';
 BEGIN
-  -- Ensure profiles exist (for environments where auth.users rows were pre-created)
-  IF EXISTS (SELECT 1 FROM auth.users WHERE id = v_donor_1) THEN
+  SELECT id INTO v_donor_1 FROM auth.users WHERE email = 'donor.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_donor_2 FROM auth.users WHERE email = 'bakery.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_donor_3 FROM auth.users WHERE email = 'hotel.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_coll_1  FROM auth.users WHERE email = 'collector.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_coll_2  FROM auth.users WHERE email = 'foodbank.demo@annasetu.org' LIMIT 1;
+  SELECT id INTO v_coll_3  FROM auth.users WHERE email = 'shelter.demo@annasetu.org' LIMIT 1;
+
+  -- Ensure all 6 demo auth users exist before seeding
+  IF v_donor_1 IS NOT NULL AND v_donor_2 IS NOT NULL AND v_donor_3 IS NOT NULL
+     AND v_coll_1 IS NOT NULL AND v_coll_2 IS NOT NULL AND v_coll_3 IS NOT NULL THEN
     INSERT INTO public.profiles (id, full_name, organisation_name, role, organisation_type, phone, address, city, postal_code, latitude, longitude, verification_status, is_demo)
     VALUES
       (v_donor_1, 'Rohan Kulkarni', 'Sahyadri Grand Kitchen', 'donor', 'Restaurant', '+91-98201-11201', 'Plot 14, Gokhale Road, Dadar West', 'Mumbai', '400028', 19.0178, 72.8302, 'verified', TRUE),
@@ -76,7 +84,7 @@ BEGIN
     )
     VALUES (
       v_col_hist, '33333333-3333-4333-8333-333333333306', v_req_hist, v_donor_2, v_coll_1, 'AS-DEMO-0001',
-      encode(digest('123456', 'sha256'), 'hex'), NOW() - INTERVAL '20 hours', NOW() - INTERVAL '26 hours', v_donor_2,
+      encode(sha256(convert_to('123456', 'UTF8')), 'hex'), NOW() - INTERVAL '20 hours', NOW() - INTERVAL '26 hours', v_donor_2,
       25, 25.0, 25.0, 62, NOW() - INTERVAL '24 hours', 'Warm and cleanly packed.', 'completed', TRUE
     )
     ON CONFLICT (id) DO NOTHING;

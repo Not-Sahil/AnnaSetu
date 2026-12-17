@@ -131,6 +131,7 @@ BEGIN
   IF v_actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required.' USING ERRCODE = '28000';
   END IF;
+  PERFORM set_config('annasetu.trusted_rpc', '1', true);
 
   -- Load the target request
   SELECT * INTO v_req
@@ -180,7 +181,7 @@ BEGIN
   -- Generate unique collection reference and secure 6-digit one-time pickup code
   v_collection_ref := 'AS-' || TO_CHAR(NOW(), 'YYMMDD') || '-' || UPPER(SUBSTRING(REPLACE(gen_random_uuid()::TEXT, '-', ''), 1, 6));
   v_pickup_code := LPAD((FLOOR(RANDOM() * 900000) + 100000)::TEXT, 6, '0');
-  v_pickup_code_hash := encode(digest(v_pickup_code, 'sha256'), 'hex');
+  v_pickup_code_hash := encode(sha256(convert_to(v_pickup_code, 'UTF8')), 'hex');
 
   -- Approve selected request
   UPDATE public.collection_requests
@@ -301,6 +302,7 @@ BEGIN
   IF v_actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required.' USING ERRCODE = '28000';
   END IF;
+  PERFORM set_config('annasetu.trusted_rpc', '1', true);
 
   SELECT * INTO v_col FROM public.collections WHERE id = p_collection_id FOR UPDATE;
   IF NOT FOUND THEN
@@ -356,7 +358,7 @@ BEGIN
   END IF;
 
   -- Validate one-time pickup code unless donor is confirming directly
-  IF v_actor_id = v_col.collector_id AND (p_pickup_code IS NULL OR encode(digest(TRIM(p_pickup_code), 'sha256'), 'hex') <> v_col.pickup_code_hash) THEN
+  IF v_actor_id = v_col.collector_id AND (p_pickup_code IS NULL OR encode(sha256(convert_to(TRIM(p_pickup_code), 'UTF8')), 'hex') <> v_col.pickup_code_hash) THEN
     -- Also allow collection_reference confirmation if pickup code not passed? No, enforce code or donor confirmation.
     RAISE EXCEPTION 'Invalid one-time pickup code.' USING ERRCODE = 'P0001';
   END IF;
@@ -406,6 +408,7 @@ BEGIN
   IF v_actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required.' USING ERRCODE = '28000';
   END IF;
+  PERFORM set_config('annasetu.trusted_rpc', '1', true);
 
   SELECT * INTO v_col FROM public.collections WHERE id = p_collection_id FOR UPDATE;
   IF NOT FOUND THEN
@@ -473,6 +476,7 @@ BEGIN
   IF v_actor_id IS NULL THEN
     RAISE EXCEPTION 'Authentication required.' USING ERRCODE = '28000';
   END IF;
+  PERFORM set_config('annasetu.trusted_rpc', '1', true);
 
   SELECT * INTO v_col FROM public.collections WHERE id = p_collection_id FOR UPDATE;
   IF NOT FOUND THEN
